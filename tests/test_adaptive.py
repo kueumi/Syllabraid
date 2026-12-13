@@ -1,0 +1,212 @@
+import json
+import os
+import random
+import sys
+from itertools import combinations
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from benchmarks.assess import reliability
+from benchmarks.learn import labels, train
+from syllabraid import (
+    Cancelled,
+    Hypothesis,
+    Settings,
+    Word,
+    adaptive,
+    audio,
+    cli,
+    engine,
+    export,
+    models,
+    review,
+    routing,
+    transcribe,
+)
+
+SAMPLE = Path(__file__).parents[1] / "syllabraid/web/sample.flac"
+
+
+def test_allocation():
+    rng = random.Random(31)
+    for _ in range(100):
+        costs = [rng.uniform(0.01, 2) for _ in range(7)]
+        gains = [rng.uniform(-1, 3) for _ in costs]
+        budget = rng.uniform(0, 8)
+        chosen = routing.allocate(costs, gains, budget)
+        assert sum(costs[i] for i in chosen) <= budget + 1e-8
+        optimal = max(
+            sum(gains[j] for j in indices)
+            for n in range(len(costs) + 1)
+            for indices in combinations(range(len(costs)), n)
+            if sum(costs[j] for j in indices) <= budget
+        )
+        assert sum(gains[i] for i in chosen) >= optimal / 2
+        quotes = [routing.Quote(1, c, 1.2, g) for c, g in zip(costs, gains, strict=True)]
+        for share in (0, 0.5, 1):
+            names, limit, remaining = routing.plan(quotes, rng.random(), share)
+            selected = routing.rescue(quotes, names, [{"recoverable": g} for g in gains], remaining)
+            assert all(names[i] == "tiny" for i in selected)
+            assert (
+                sum(getattr(q, n) for q, n in zip(quotes, names, strict=True)) + len(selected) * 1.2
+                <= limit + 1e-8
+            )
+        assert routing.plan(quotes, 1)[0] == ["parakeet"] * len(quotes)
+
+
+def test_clip_features_and_calibration():
+    for n in (0, 120, 500, 16000):
+        f = routing.acoustics(np.zeros(n))
+        assert np.isfinite(f).all()
+        p = routing.profile()
+        h = Hypothesis("tiny/1", [Word(" I", 0, 0.1, 0), Word(" see", 0.1, 0.2, 1)])
+        out = routing.estimate(h, 1, f, p)
+        assert all(0 < y < 1 for y in [*out["word_error"], out["any_error"]])
+        assert labels("I sea", h) == [0, 1]
+        assert labels("now I see", h) == [0, 0]
+        assert labels("see", h) == [1, 0]
+    rows = [{"tiny": {"labels": [0, 1], "p": [0.1, 0.6], "we": 2, "segment": 0.9}}]
+    stats = reliability(rows, "tiny", "word")
+    assert stats["precision"] == stats["recall"] == 1
+    assert stats["ece"] == pytest.approx(0.25)
+    assert reliability(rows, "tiny", "segment")["ece"] == pytest.approx(0.1)
+    with pytest.raises(ValueError, match="locked"):
+        train([{"part": "test"}], [])
+    with pytest.raises(ValueError, match="leakage"):
+        train([{"part": "fit", "speaker": "a"}], [{"part": "cal", "speaker": "a"}])
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"model": "turbo"},
+        {"device": "cuda"},
+        {"language": "de"},
+        {"precision": "float16"},
+        {"effort": 1.1},
+        {"reserve": -1},
+        {"review_seconds": float("nan")},
+        {"glossary": [" "]},
+    ],
+)
+def test_reject_unprofiled(bad):
+    with pytest.raises(ValueError):
+        Settings(mode="adaptive", **bad)
+
+
+def test_terms_and_timing():
+    words = [
+        {"text": " eigen", "start": 0, "end": 0, "flags": [], "confidence": 0.8},
+        {"text": " value.", "start": 2, "end": 3, "flags": [], "confidence": 0.9},
+    ]
+    tags = review.terminology(words, ["eigenvalue | eigen value"])
+    assert tags[0]["alias"] and tags[0]["term"] == "eigenvalue"
+    assert tags[0]["observed"] == "eigen value."
+    review.anomalies(words, np.full(audio.RATE * 4, 1000, dtype="<i2"))
+    assert "check timing" in words[0]["flags"]
+    assert "check preceding gap" in words[1]["flags"]
+    assert "glossary" in words[0]["flags"]
+    cues = engine.cues(words, False)
+    assert review.queue(words, cues, 0) == []
+    assert sum(e["seconds"] for e in review.queue(words, cues, 1)) <= 1
+
+
+def test_adaptive_resume_and_empty(monkeypatch, tmp_path):
+    calls = []
+
+    def decode(name, s, x, beam):
+        calls.append(name)
+        if len(calls) == 2:
+            raise Cancelled()
+        return Hypothesis(name, [Word(" check", 0.6, 0.9, 0.3)])
+
+    monkeypatch.setattr(models, "decode", decode)
+    monkeypatch.setattr(audio, "windows", lambda *_: [(0, 80000), (80000, 160000)])
+    raw = np.zeros(160000, dtype="<i2")
+    s = Settings(mode="adaptive")
+    with pytest.raises(Cancelled):
+        engine.process(raw, s, tmp_path)
+    assert (tmp_path / "decode-0-parakeet.json").exists()
+    doc = engine.process(raw, s, tmp_path)
+    assert len(calls) == 3
+    assert doc == engine.process(raw, s, tmp_path)
+    assert doc["allocation"]["predicted_cpu"] <= doc["allocation"]["estimated_ceiling"]
+    assert len(doc["words"]) == 2 and all("error_probability" in w for w in doc["words"])
+    assert doc["audit"][0]["risk"]["expected_edits"] >= 0
+    assert doc["review"][0]["calibrated"]
+    with pytest.raises(ValueError, match="policy changed"):
+        engine.process(raw, Settings(mode="adaptive", effort=0.1), tmp_path)
+    monkeypatch.setattr(audio, "windows", lambda *_: [])
+    empty = engine.process(raw, s, tmp_path / "silence")
+    assert empty["allocation"]["retries"] == 0 and empty["review"] == []
+
+
+def test_retry_keep_expert(tmp_path):
+    from dataclasses import asdict
+
+    for name, seq, conf in (
+        ("parakeet", "hello audio world play", 0.01),
+        ("tiny", "good loud audio world win", 0.99),
+    ):
+        h = Hypothesis(name, [Word(" " + w, i, i + 0.5, conf) for i, w in enumerate(seq.split())])
+        engine.save(
+            tmp_path / f"decode-0-{name}.json",
+            {"candidate": asdict(h), "risk": {"word_error": [0.2] * len(h.words)}},
+        )
+    _, selected, ds, risk = adaptive.chosen(
+        tmp_path, 0, {"initial": "tiny", "final": "parakeet"}, (0, 160000, 0, 160000)
+    )
+    assert [w.text for w in selected] == [" hello", " audio", " world", " play"]
+    assert len(risk["word_error"]) == 4
+    assert [(d["offset"], d["length"], d["selected"]) for d in ds] == [(0, 1, 0), (3, 1, 0)]
+
+
+def test_api_adapter_and_cleanup(tmp_path, monkeypatch):
+    monkeypatch.setattr("tempfile.tempdir", str(tmp_path))
+
+    class Custom:
+        def decode(self, x, language, beam, terms):
+            assert x.dtype == np.float32
+            return Hypothesis("lab", [Word(f" answer{beam}", 0.1, 0.2, 0.96)], language)
+
+    s = Settings(mode="offline", model="custom.lab")
+    events = []
+    result = transcribe(
+        SAMPLE,
+        s,
+        adapters={"custom.lab": Custom()},
+        reconcile=lambda hyps, terms: (hyps[-1].words, []),
+        progress=lambda *a: events.append(a),
+    )
+    assert events[-1][0] == 1
+    assert "answer1" in export(result, "txt")
+    assert json.loads(export(result, "json"))["schema_version"] == "1.1"
+    with pytest.raises(Cancelled):
+        transcribe(SAMPLE, s, adapters={"custom.lab": Custom()}, cancelled=lambda: True)
+    with pytest.raises(ValueError, match="local only"):
+        transcribe(SAMPLE, Settings(mode="hybrid", consent=True, budget=1))
+    with pytest.raises(ValueError, match="adapter"):
+        transcribe(SAMPLE, s)
+    assert not list(tmp_path.iterdir())
+
+
+@pytest.mark.parametrize("data", ["[]", "oops", '{"mode":"hybrid","consent":true,"budget":1}'])
+def test_cli_reject_config(tmp_path, monkeypatch, data):
+    cfg = tmp_path / "bad.json"
+    cfg.write_text(data)
+    monkeypatch.setattr(sys, "argv", ["syllabraid", "transcribe", "ab.wav", "--config", str(cfg)])
+    with pytest.raises(SystemExit) as exc:
+        cli.main()
+    assert exc.value.code == 2
+
+
+@pytest.mark.skipif(not os.getenv("SYLLABRAID_REAL"), reason="Uses installed local models")
+@pytest.mark.parametrize("effort", [0, 1])
+def test_real_adaptive(effort):
+    s = Settings(mode="adaptive", effort=effort, threads=1, glossary=["gospel"])
+    doc = transcribe(SAMPLE, s)
+    assert doc["words"] and doc["review"]
+    assert doc["audit"][0]["routing"]["final"] == ("tiny" if effort == 0 else "parakeet")
+    assert all(0 <= w["error_probability"] <= 1 for w in doc["words"])

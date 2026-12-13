@@ -42,7 +42,7 @@ def home() -> Path:
 
 class Settings(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
-    mode: Literal["fast", "accurate", "offline", "hybrid"] = "accurate"
+    mode: Literal["fast", "accurate", "offline", "hybrid", "adaptive"] = "accurate"
     model: str = "base"
     second: str | None = None
     language: str | None = Field(default=None, pattern="^[a-z]{2,3}$")
@@ -56,12 +56,41 @@ class Settings(BaseModel):
     clean: bool = False
     budget: float = Field(default=0, ge=0, le=1000)
     consent: bool = False
+    effort: float = Field(default=0.75, ge=0, le=1)
+    reserve: float = Field(default=0, ge=0, le=1)
+    review_seconds: float = Field(default=120, ge=0, le=86400)
+    glossary: list[str] = Field(default_factory=list, max_length=500)
 
     @model_validator(mode="after")
     def valid(self) -> Settings:
         from .models import ASR
 
-        if self.model not in ASR or self.second and self.second not in ASR:
+        if any(not t.strip() or len(t) > 180 for t in self.glossary):
+            raise ValueError("Each glossary entry must be 1–180 characters")
+        if self.mode == "adaptive":
+            if (
+                self.language not in (None, "en")
+                or self.device == "cuda"
+                or self.precision not in ("auto", "int8")
+            ):
+                raise ValueError("Adaptive v1 is profiled for English on CPU int8 only")
+            if ("model" in self.model_fields_set and self.model != "tiny") or self.second not in (
+                None,
+                "parakeet",
+            ):
+                raise ValueError("Adaptive selects Tiny and Parakeet automatically")
+            self.model, self.second, self.language, self.device, self.precision = (
+                "tiny",
+                "parakeet",
+                "en",
+                "cpu",
+                "int8",
+            )
+
+        def valid_model(name):
+            return name in ASR or name.startswith("custom.") and name[7:].isidentifier()
+
+        if not valid_model(self.model) or self.second is not None and not valid_model(self.second):
             raise ValueError("Unknown ASR model")
         if self.second == self.model:
             raise ValueError("Choose two distinct models or leave the second empty")

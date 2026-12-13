@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import audio, models
+from . import adaptive, audio, models, review
 from .cloud import Astra, Verifier
 from .config import PARAKEET_LANGUAGES, Hypothesis, Settings
 from .consensus import finish, mark, reconcile, retry
@@ -56,11 +56,18 @@ def cues(words: list[dict], clean: bool) -> list[dict]:
     return segments
 
 
-def infer(x: np.ndarray, s: Settings, cancel: Callable[[], None]) -> list[Hypothesis]:
+def infer(x: np.ndarray, s: Settings, cancel: Callable[[], None], decoders=None) -> list[Hypothesis]:
+    def decode(name, beam, language=None):
+        if decoders and name in decoders:
+            return decoders[name].decode(x, s.language or language, beam, s.terms)
+        if language is None:
+            return models.decode(name, s, x, beam)
+        return models.decode(name, s, x, beam, language)
+
     if s.denoise:
         x = audio.reduce_noise(x)
     beam = 1 if s.mode == "fast" else 5
-    first = models.decode(s.model, s, x, beam)
+    first = decode(s.model, beam)
     mark(first, s.threshold)
     hypotheses = [first]
     if s.mode == "offline" or s.mode in ("accurate", "hybrid") and retry(first, s.threshold):
@@ -70,7 +77,7 @@ def infer(x: np.ndarray, s: Settings, cancel: Callable[[], None]) -> list[Hypoth
             or (s.second == "base.en" and first.language != "en")
         ):
             return hypotheses
-        second = models.decode(s.second or s.model, s, x, 5 if s.second else 1, first.language)
+        second = decode(s.second or s.model, 5 if s.second else 1, first.language)
         mark(second, s.threshold)
         hypotheses.append(second)
     return hypotheses
@@ -83,6 +90,8 @@ def process(
     progress: Callable[[float, str], None] = lambda f, m: None,
     cancel: Callable[[], None] = lambda: None,
     verifier: Verifier | None = None,
+    decoders: dict[str, models.Decoder] | None = None,
+    strategy: Callable | None = None,
 ) -> dict:
     cache.mkdir(exist_ok=True, parents=True)
     ledger = cache / "spent.json"
@@ -104,24 +113,36 @@ def process(
     windows = read(plan)
     words = []
     audit = []
+    allocation = None
+    adaptive_mode = s.mode == "adaptive"
+    if adaptive_mode:
+        allocation, routes = adaptive.first_pass(raw, windows, s, cache, progress, cancel)
+    merge = strategy or reconcile
     for index, (a, b) in enumerate(windows):
         cancel()
-        progress(0.05 + 0.88 * index / len(windows), f"Transcribing {index + 1} of {len(windows)}")
+        progress(
+            (0.88 + 0.05 * index / len(windows))
+            if adaptive_mode
+            else (0.05 + 0.88 * index / len(windows)),
+            f"Aligning {index + 1} of {len(windows)}"
+            if adaptive_mode
+            else f"Transcribing {index + 1} of {len(windows)}",
+        )
         checkpoint = cache / f"chunk-{index}.json"
         if checkpoint.exists():
             item = read(checkpoint)
         else:
-            left = max(0, a - 8000)
-            right = min(len(raw), b + 8000)
+            bounds = adaptive.clip_bounds(windows, index, len(raw))
+            left, right, lo, hi = bounds
             clip = raw[left:right]
-            hyps = infer(audio.samples(clip), s, cancel)
-            # Each overlapping decode owns tokens by midpoint within its core.
-            # Include VAD margins when no adjacent window competes.
-            lo = (windows[index - 1][1] + a) // 2 if index else 0
-            hi = (b + windows[index + 1][0]) // 2 if index + 1 < len(windows) else len(raw) + 1
-            for h in hyps:
-                h.words = [w for w in h.words if lo <= w.mid * audio.RATE + left < hi]
-            chosen, decisions = reconcile(hyps, s.terms)
+            risk = {}
+            if adaptive_mode:
+                hyps, chosen, decisions, risk = adaptive.chosen(cache, index, routes[index], bounds)
+            else:
+                hyps = infer(audio.samples(clip), s, cancel, decoders)
+                for h in hyps:
+                    h.words = [w for w in h.words if lo <= w.mid * audio.RATE + left < hi]
+                chosen, decisions = merge(hyps, s.terms)
             report = {}
             if s.mode == "hybrid" and s.consent and decisions:
                 context = "".join(w["text"] for w in words[-35:])
@@ -143,6 +164,12 @@ def process(
                     "cloud": report,
                 },
             }
+            if adaptive_mode:
+                for word, p in zip(item["words"], risk.pop("word_error"), strict=True):
+                    word["error_probability"] = p
+                    if p >= 0.20:
+                        word["flags"].append("estimated error risk")
+                item["audit"].update(routing=routes[index], risk=risk)
             save(checkpoint, item)
         words.extend(item["words"])
         audit.append(item["audit"])
@@ -150,11 +177,17 @@ def process(
     if s.speakers:
         progress(0.94, "Grouping speakers")
     turns = label(raw, words, s.speakers, cancel)
+    review.anomalies(words, raw)
+    matches = review.terminology(words, s.glossary)
     segments = cues(words, s.clean)
     return {
         "duration": len(raw) / audio.RATE,
         "settings": s.model_dump(),
         "segments": segments,
+        "schema_version": "1.1",
+        "allocation": allocation,
+        "terminology": matches,
+        "review": review.queue(words, segments, s.review_seconds),
         "words": words,
         "audit": audit,
         "turns": turns,

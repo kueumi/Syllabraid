@@ -160,6 +160,7 @@ def reconcile(
                 "cloud": vote,
                 "offset": len(result),
                 "length": len(chosen),
+                "primary_length": len(left),
             }
         )
         result.extend(replace(w, flags=w.flags + ["disputed"]) for w in chosen)

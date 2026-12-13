@@ -38,8 +38,20 @@ def main() -> None:
     work = subs.add_parser("transcribe")
     work.add_argument("files", type=Path, nargs="+")
     work.add_argument("--config", type=Path)
+    work.add_argument(
+        "--glossary", type=Path, help="UTF-8 dictionary, one term per line, optional | aliases"
+    )
+    work.add_argument(
+        "--effort", type=float, help="Adaptive CPU budget fraction, 0 to 1 (default 0.75)"
+    )
+    work.add_argument(
+        "--reserve", type=float, help="Fraction of extra budget for confidence-based retries"
+    )
+    work.add_argument(
+        "--review-seconds", type=float, help="Maximum review cue duration (default 120 seconds)"
+    )
+    work.add_argument("--mode", choices=["fast", "accurate", "offline", "hybrid", "adaptive"])
     for name, typ in (
-        ("mode", str),
         ("model", str),
         ("second", str),
         ("language", str),
@@ -80,11 +92,22 @@ def main() -> None:
     else:
         a.out.mkdir(parents=True, exist_ok=True)
         if a.command == "transcribe":
-            params = json.loads(a.config.read_text(encoding="utf8")) if a.config else {}
-            params.pop("consent", None)
-            params.update(
-                {k: v for k, v in vars(a).items() if k in Settings.model_fields and v is not None}
-            )
+            try:
+                params = json.loads(a.config.read_text(encoding="utf-8-sig")) if a.config else {}
+                if not isinstance(params, dict):
+                    p.error("Settings must be a JSON object")
+                params.pop("consent", None)
+                params.update(
+                    {k: v for k, v in vars(a).items() if k in Settings.model_fields and v is not None}
+                )
+                if a.glossary:
+                    params["glossary"] = [
+                        line.strip()
+                        for line in a.glossary.read_text(encoding="utf-8-sig").splitlines()
+                        if line.strip()
+                    ]
+            except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+                p.error(f"Cannot read config or glossary ({exc})")
             try:
                 s = Settings(**params)
             except ValidationError as exc:

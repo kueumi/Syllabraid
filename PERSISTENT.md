@@ -20,3 +20,11 @@ Study input prepared via python -m benchmarks.panel /tmp/LibriSpeech > runs/pane
 
 Calibration (not held out) gave 952 Tiny, 207 Parakeet, 238 direct 75%, 337 direct 50% and 409 duration-only 50% errors. At half budget, all-post-decode escalation made 400 errors. Full 0.1-style reconciliation on this model pair made 249. Freeze before opening any held-out scores. Additional Turbo panel takes the first three test entries within each source/noise cell. Preserve all outcomes. Rebuild via python -m benchmarks.learn runs. Initial profile SHA-256 follows.
 d2a55d42755156fb7fca9b6d4eca805da62ff4ed5978ac9884285f825a178bd3  syllabraid/router.json
+
+### Adaptive engine and Python API
+
+Implemented as an opt-in fifth mode. It pins CPU int8 Tiny + Parakeet for English. Direct routing uses features before inference. Optional rescue pays full expert cost, retains its entire prediction, and exposes DP disputes. Progress and stage checkpoints survive interruption. The allocation fingerprint covers settings, windows and frozen coefficients. Calibrated emitted error scores and window risks are separate from raw confidence. Explicit review warnings at p ≥ .20 represent four times the loss for missing an error versus a false alarm. The learning and test replay code does not use this threshold to change words.
+
+The offline Python entry point accepts explicit decoder objects, a reconciler and cooperative cancellation. It removes temporary media on return. CLI and GUI retain durable jobs. A time-limited cue queue and a separate term/alias index focus listening without rewriting speech. A 39-minute MIT OCW lecture and a 22-turn AMI sample are separate transfer checks. Model weights and reference transcripts remain outside Git.
+
+The first expanded test run passed 65 tests and caught one stale monkeypatch after moving VAD imports out of library startup. The test now patches the underlying VAD call, retaining continuity assertions. Retest, full GUI exercise and final held-out scoring still pending.

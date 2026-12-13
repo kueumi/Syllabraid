@@ -59,10 +59,14 @@ def install(name: str) -> None:
                 )
 
 
-def check(s: Settings) -> None:
+def check(s: Settings, adapters: dict | None = None) -> None:
     for name in [s.model, s.second if s.mode != "fast" else None, "speakers" if s.speakers else None]:
         if not name:
             continue
+        if name.startswith("custom."):
+            if adapters and name in adapters:
+                continue
+            raise ValueError("Supply a matching adapter via the Python API")
         module = {"parakeet": "onnx_asr", "speakers": "sherpa_onnx"}.get(name)
         if module and not find_spec(module):
             raise ValueError(f"Install the {name} package extra first")
@@ -126,6 +130,7 @@ class Parakeet:
         import onnx_asr
         import onnxruntime as ort
 
+        ort.disable_telemetry_events()
         opts = ort.SessionOptions()
         opts.intra_op_num_threads = threads
         self.model = onnx_asr.load_model(

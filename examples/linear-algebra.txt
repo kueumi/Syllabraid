@@ -1,0 +1,15 @@
+linear algebra
+eigenvalue | eigen value | i can value
+eigenvector | eigen vector
+coefficient matrix
+matrix
+elimination
+dot product
+linear combination
+column space
+row picture
+column picture
+Gaussian elimination
+determinant
+orthogonal
+null space

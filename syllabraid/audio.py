@@ -8,10 +8,7 @@ from pathlib import Path
 
 import av
 import numpy as np
-import onnxruntime as ort
-from faster_whisper.vad import VadOptions, get_speech_timestamps
 
-ort.disable_telemetry_events()
 RATE = 16000
 
 
@@ -65,6 +62,10 @@ def reduce_noise(x: np.ndarray) -> np.ndarray:
 
 def windows(raw: np.ndarray, cancel: Callable[[], None]) -> list[tuple[int, int]]:
     """Return disjoint core intervals. Prefer pauses, split sustained speech at low energy."""
+    import onnxruntime as ort
+    from faster_whisper.vad import VadOptions, get_speech_timestamps
+
+    ort.disable_telemetry_events()
     spans = []
     block = 120 * RATE
     for i in range(0, len(raw), block):

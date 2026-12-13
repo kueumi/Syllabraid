@@ -70,7 +70,9 @@ def test_audio(tmp_path):
 
 
 def test_long_window(monkeypatch):
-    monkeypatch.setattr(audio, "get_speech_timestamps", lambda x, opts: [{"start": 0, "end": len(x)}])
+    monkeypatch.setattr(
+        "faster_whisper.vad.get_speech_timestamps", lambda x, opts: [{"start": 0, "end": len(x)}]
+    )
     x = np.ones(280 * audio.RATE, dtype="<i2")
     intervals = audio.windows(x, lambda: None)
     assert max(b - a for a, b in intervals) <= 22 * audio.RATE
