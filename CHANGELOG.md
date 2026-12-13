@@ -5,7 +5,7 @@
 ### Added
 
 * Opt-in Adaptive mode for English CPU int8. The default mode remains Accurate. A learned policy assigns work between Tiny and Parakeet within a predicted budget. An optional reserve funds selective full-window checks.
-* Separate fitted error estimates for words and windows, an audit of routing and timings, and a review queue constrained by listening time.
+* Separate fitted error estimates for words and windows in Adaptive and supported single-model Fast jobs, an audit of routing and timings, and a review queue constrained by listening time.
 * UTF-8 glossary import, spoken aliases, clickable terminology matches, keyboard navigation, review playback and edit shortcuts.
 * Documented offline Python function, decoder and reconciliation protocols, callbacks, two examples and CLI controls for computation and review.
 * A 1,000-recording paired study, speaker-separated fit and calibration sets, transfer panels, a long lecture, interruption test, deterministic score tables, confidence intervals and figures.
