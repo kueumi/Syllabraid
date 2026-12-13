@@ -27,6 +27,8 @@ def main():
     p.add_argument("--workers", type=int, default=1)
     p.add_argument("--part", choices=["fit", "cal", "test"])
     a = p.parse_args()
+    if a.workers < 1 or not 0 <= a.shard < a.workers:
+        p.error("Use a shard between 0 and workers - 1")
     a.out.mkdir(exist_ok=True, parents=True)
     settings = Settings(model="tiny", mode="fast", language="en", device="cpu", threads=1)
     rows = [json.loads(line) for line in a.panel.read_text().splitlines()]
@@ -39,10 +41,18 @@ def main():
         for name in a.models:
             models.decode(name, settings, audio.samples(np.zeros(16000)), 1 if name == "tiny" else 5)
         for i, row in enumerate(rows[a.shard :: a.workers]):
+            if not row["id"] or any(not (c.isalnum() or c in "_-") for c in row["id"]):
+                raise ValueError("Invalid recording ID")
+            settings.language = row.get("language", "en")
             path = a.out / (row["id"] + ".json")
             if path.exists():
                 cached = json.loads(path.read_text())
-                if cached["snr"] != row["snr"] or list(cached["runs"]) != a.models:
+                if (
+                    cached["snr"] != row["snr"]
+                    or list(cached["runs"]) != a.models
+                    or cached.get("language", "en") != settings.language
+                    or row["id"] != cached["id"]
+                ):
                     raise ValueError("Stale cache")
                 continue
             audio.convert(Path(row["audio"]), fn)
@@ -68,6 +78,7 @@ def main():
                 path,
                 {
                     "id": row["id"],
+                    "language": settings.language,
                     "snr": row["snr"],
                     "duration": len(x) / audio.RATE,
                     "runs": runs,

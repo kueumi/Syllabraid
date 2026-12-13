@@ -1,6 +1,6 @@
 # Security policy
 
-The current 0.1.x line receives fixes. Please report issues privately using GitHub's **Report a vulnerability** feature if enabled. If unavailable, open a minimal issue requesting a private contact channel. Do not post exploit details, sensitive media, transcripts, account keys or full job folders.
+The current 0.2.x line receives fixes. Please report issues privately using GitHub's **Report a vulnerability** feature if enabled. If unavailable, open a minimal issue requesting a private contact channel. Do not post exploit details, sensitive media, transcripts, account keys or full job folders.
 
 ## Local trust boundary
 
@@ -11,3 +11,7 @@ Use media you trust. Native codecs and downloaded models are not sandboxed. Avoi
 Leave OPENAI_API_KEY unset unless using Hybrid. Supply it to the process through a secret manager or private environment variable. Never place it in a settings file, shared command line, issue, recording vocabulary or source control. Set provider-side controls as well. The app cannot guarantee the final amount billed by a third party. Rotate exposed keys immediately.
 
 Local deletion removes the job directory, including audio, checkpoints and edited results. It does not erase exports, backups, original files on disk, temporary copies after a system crash or provider logs. The app does not encrypt files or promise forensic erasure.
+
+The Python transcription API uses temporary local storage and rejects Hybrid. It only calls adapters explicitly supplied by the application. Treat adapters and custom reconciliation callbacks as trusted code. A review glossary remains in settings and may contain names. Edited exports in JSON retain the original readings, even if visible words are redacted. Use a reviewed plain-text export for sharing when that distinction matters.
+
+Benchmarks are an independent workflow. They persist references, audio and raw hypotheses in local working directories. Do not publish those directories or use them with confidential recordings. The committed numerical data comes from public research material.

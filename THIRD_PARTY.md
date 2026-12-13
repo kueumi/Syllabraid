@@ -33,3 +33,13 @@ The [lockfile](uv.lock) pins package distributions and hashes. This is a summary
 ## Evaluation data
 
 In addition to LibriSpeech, evaluation uses Google's [FLEURS](https://huggingface.co/datasets/google/fleurs) (Conneau et al., 2022, CC BY 4.0), [LibriSpeech alignments](https://huggingface.co/datasets/gilkeyio/librispeech-alignments) (gilkeyio, CC BY 4.0) and [Earnings-22](https://huggingface.co/datasets/distil-whisper/earnings22) (Del Rio et al., 2022, via Distil-Whisper). Review the original dataset terms for each use. Evaluation artifacts contain numeric summaries and identifiers. Synthetic noisy and concatenated clips are generated locally only.
+
+### 0.2 research additions
+
+The compact coefficients in `syllabraid/router.json` and aggregate LibriSpeech measurements derive from recognition and timing statistics on LibriSpeech audio, including artificially noised versions. Credit Vassil Panayotov, Guoguo Chen, Daniel Povey and Sanjeev Khudanpur, [LibriSpeech, OpenSLR 12](https://www.openslr.org/12), CC BY 4.0. Speaker labels in the stored measurements identify corpus groups only. No additional audio, model weights or text references are bundled.
+
+* [AMI Meeting Corpus](https://groups.inf.ed.ac.uk/ami/corpus/), AMI Consortium, via [Edinburgh CSTR](https://huggingface.co/datasets/edinburghcstr/ami), CC BY 4.0. Far-field SDM turn measurements. See Carletta et al., *The AMI Meeting Corpus*.
+* [Gilbert Strang, 18.06 Linear Algebra, Spring 2010, lecture 1](https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/resources/lecture-1-the-geometry-of-linear-equations/), Massachusetts Institute of Technology, MIT OpenCourseWare. [OCW terms](https://ocw.mit.edu/pages/privacy-and-terms-of-use/) and [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) apply to the course material. The optional noncommercial research trial used the interval covered by the provided captions, with video via Internet Archive. Only numerical evaluation statistics and an independently authored glossary are distributed. No course audio or caption excerpts are included. Obtain permission for uses outside the applicable license.
+* Apache Arrow / PyArrow (Apache-2.0) is an optional research dependency for Parquet input. [Pinned data locations](benchmarks/acquire.py), [digests](benchmarks/data.sha256) and [selection rules](docs/STUDY.md) support reproduction.
+
+Data licenses remain separate from the software license. Check your rights to download and process each dataset before running optional benchmarks.

@@ -1,0 +1,67 @@
+import json
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from benchmarks import figures, study
+from benchmarks.assess import series
+from benchmarks.listening import simulation
+from benchmarks.transfer import select_turbo
+
+
+def test_bootstrap_holds_utterances_together():
+    rows = [
+        {"id": i, "nw": 2, "we": i, "cpu": 2, "speaker": speaker, "split": split}
+        for i, (speaker, split) in enumerate(
+            [("a", "clean"), ("a", "clean"), ("b", "clean"), ("c", "other")]
+        )
+    ]
+    bootstrap = study.cluster_weights(rows, 40)
+    weights, owners = bootstrap
+    assert weights.shape == (40, 3)
+    assert owners[0] == owners[1]
+    assert np.all(weights[:, -1] == 1)
+    assert np.all(weights[:, :2].sum(axis=1) == 2)
+    assert study.paired(rows, rows, bootstrap)["wer"] == [0.0, 0.0, 0.0]
+    changed = [dict(r, we=r["we"] + 1, cpu=1) for r in rows]
+    assert study.paired(changed, rows, bootstrap)["wer"] == [50.0, 50.0, 50.0]
+    assert study.paired(changed, rows, bootstrap)["cpu"] == [-50.0, -50.0, -50.0]
+    with pytest.raises(ValueError):
+        study.paired(rows, rows[::-1], bootstrap)
+
+
+def test_select_balanced(tmp_path: Path):
+    p = tmp_path / "data"
+    with p.open("w") as fp:
+        for part in ["fit", "cal", "test"]:
+            for split in ("test-clean", "test-other"):
+                for noise in (None, 5, 15):
+                    for i in range(6):
+                        print(
+                            json.dumps({"part": part, "split": split, "snr": noise, "index": i}),
+                            file=fp,
+                        )
+    sample = list(select_turbo(p))
+    assert len(sample) == 18
+    assert all(r["index"] < 3 and r["part"] == "test" for r in sample)
+
+
+def test_public_measurements():
+    rows = study.read("ami")
+    assert len(rows) == 22
+    assert sum(r["nw"] for r in rows) == 291
+    assert study.summary(series(rows, "parakeet"))["we"] == 94
+    assert study.summary(series(rows, "route75"))["we"] == 116
+    for v in simulation(rows, "route75").values():
+        assert v["seconds"] <= sum(r["duration"] for r in rows) * 0.1
+        assert 0 <= v["edit_recall"] <= 1
+    assert all(k not in r for r in rows for k in ("audio", "text"))
+    metrics = {
+        "main": {k: study.summary(s) for k, s in study.schedules(rows).items()},
+        "calibration": {"LibriSpeech": study.calibration(rows)},
+    }
+    for fn in [figures.frontier, figures.calibration]:
+        root = ET.fromstring(fn(metrics))
+        assert root.tag.endswith("svg")

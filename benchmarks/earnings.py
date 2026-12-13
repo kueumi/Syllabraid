@@ -8,14 +8,16 @@ from pathlib import Path
 import pyarrow.parquet as pq
 
 
-def build(path: Path):
+def build(path: Path, per_call: int = 4, skip: int = 0):
     used = Counter()
     for batch in pq.ParquetFile(path).iter_batches(batch_size=32):
         for x in batch.to_pylist():
             call = x["file_id"]
-            if used[call] >= 4 or x["end_ts"] - x["start_ts"] < 5:
+            if used[call] >= skip + per_call or x["end_ts"] - x["start_ts"] < 5:
                 continue
             used[call] += 1
+            if used[call] <= skip:
+                continue
             uid = str(int(call)) + "-" + str(int(x["segment_id"]))
             target = path.with_name(uid + ".wav")
             target.write_bytes(x["audio"]["bytes"])

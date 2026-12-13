@@ -16,20 +16,27 @@ def build(root: Path, locale: str, n: int):
             rows[uid] = (file, text)
         if len(rows) >= n:
             break
-    with tarfile.open(root / f"{locale}.tar.gz") as archive:
-        for uid, (file, text) in rows.items():
-            member = archive.getmember("test/" + file)
-            if not member.isfile():
-                raise ValueError("Expected a WAV file")
-            target = root / Path(file).name
-            target.write_bytes(archive.extractfile(member).read())
-            yield {
-                "id": locale + "-" + uid,
-                "language": locale[:2],
-                "split": "fleurs-test-" + locale,
-                "audio": str(target.resolve()),
-                "text": text,
-            }
+    wanted = {"test/" + file for file, _ in rows.values()}
+    with tarfile.open(root / f"{locale}.tar.gz", mode="r|gz") as archive:
+        for member in archive:
+            if member.name not in wanted:
+                continue
+            if not member.isfile() or member.size > 16 * 1024 * 1024:
+                raise ValueError("Expected a short WAV file")
+            (root / Path(member.name).name).write_bytes(archive.extractfile(member).read())
+            wanted.remove(member.name)
+            if not wanted:
+                break
+    if wanted:
+        raise ValueError("Missing test recordings")
+    for uid, (file, text) in rows.items():
+        yield {
+            "id": locale + "-" + uid,
+            "language": locale[:2],
+            "split": "fleurs-test-" + locale,
+            "audio": str((root / Path(file).name).resolve()),
+            "text": text,
+        }
 
 
 if __name__ == "__main__":
