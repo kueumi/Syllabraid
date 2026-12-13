@@ -20,6 +20,11 @@ const clock = (t) =>
 const modes = {
   fast: ["zap", "Fast", "A single quick pass for everyday recordings."],
   accurate: ["focus", "Accurate", "Recheck low-confidence speech locally."],
+  adaptive: [
+    "audio-lines",
+    "Adaptive",
+    "Budget CPU time across English speech.",
+  ],
   offline: [
     "layers-3",
     "Maximum Offline",
@@ -116,7 +121,7 @@ function choose(id) {
   $("player")?.pause();
   selected = id;
   loaded = null;
-  $("review").onclick = null;
+  $("review").onclick = $("review").onkeydown = null;
   $("review").replaceChildren();
   $("create").hidden = !!id;
   $("review").hidden = !id;
@@ -144,7 +149,30 @@ $("library").onclick = (e) => {
   const id = e.target.closest("[data-id]")?.dataset.id;
   if (id) choose(id);
 };
+let prior = null;
+const pinned = {
+  model: "tiny",
+  second: "parakeet",
+  precision: "int8",
+  language: "en",
+  device: "cpu",
+};
 function setMode(next) {
+  if (next === "adaptive" && !prior) {
+    prior = {};
+    for (const [k, v] of Object.entries(pinned)) {
+      prior[k] = $(k).value;
+      $(k).value = v;
+      $(k).disabled = true;
+    }
+  } else if (next !== "adaptive" && prior) {
+    for (const [k, v] of Object.entries(prior)) {
+      $(k).disabled = false;
+      $(k).value = v;
+    }
+    prior = null;
+  }
+  $("adaptive").hidden = next !== "adaptive";
   mode = next;
   $("modes").innerHTML = Object.entries(modes)
     .map(
@@ -157,13 +185,18 @@ function setMode(next) {
       ? icon("cloud") + "Paid verification"
       : icon("shield-check") + "Local processing";
   $("hybrid").hidden = mode !== "hybrid";
-  $("second").disabled = mode === "fast";
+  $("second").disabled = mode === "fast" || mode === "adaptive";
   $("consent").checked = false;
   hint();
 }
 $("modes").onclick = (e) => {
   const id = e.target.closest("[data-mode]")?.dataset.mode;
-  if (id) setMode(id);
+  if (id) {
+    setMode(id);
+    $("modes")
+      .querySelector('[aria-pressed="true"]')
+      .focus({ preventScroll: true });
+  }
 };
 setMode(mode);
 const lang = new Intl.DisplayNames(["en"], { type: "language" });
@@ -180,6 +213,18 @@ $("second").add(new Option("Alternate beam size", ""));
 for (const opt of $("model").options) $("second").add(opt.cloneNode(true));
 $("advanced").onclick = () => {
   $("advancedPanel").hidden = !$("advancedPanel").hidden;
+  $("advanced").setAttribute(
+    "aria-expanded",
+    String(!$("advancedPanel").hidden),
+  );
+};
+$("dictionary").onchange = async () => {
+  const file = $("dictionary").files[0];
+  if (!file) return;
+  $("dictionary").value = "";
+  if (file.size > 370000)
+    throw Error("Choose a glossary of up to 500 short lines.");
+  $("glossary").value = await file.text();
 };
 $("browse").onclick = () => $("pick").click();
 $("pick").onchange = () => {
@@ -278,6 +323,7 @@ $("start").onclick = async () => {
     !$("second").value
   ) {
     $("advancedPanel").hidden = false;
+    $("advanced").setAttribute("aria-expanded", "true");
     $("second").focus();
     toast("Select a Whisper cross-check, or use Fast to run only Parakeet.");
     return;
@@ -317,6 +363,22 @@ $("start").onclick = async () => {
     if (mode === "fast") settings.second = null;
     for (const key of ["threads", "threshold", "budget", "speakers"])
       settings[key] = +$(key).value;
+    settings.review_seconds = +$("review_seconds").value;
+    settings.glossary = $("glossary")
+      .value.split(/\r?\n/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (
+      settings.glossary.length > 500 ||
+      settings.glossary.some((s) => s.length > 180)
+    )
+      throw Error(
+        "Use up to 500 glossary entries with at most 180 characters per line.",
+      );
+    if (mode === "adaptive") {
+      settings.effort = +$("effort").value;
+      settings.reserve = +$("reserve").value;
+    }
     if (mode !== "hybrid") settings.budget = 0;
     if (mode === "hybrid" && !settings.consent)
       throw Error("Review the upload consent before using Hybrid.");
@@ -375,6 +437,7 @@ $("help").onclick = () => {
   $("content").innerHTML =
     `<h3>Get started</h3><p>Choose files or a sample. Install the selected model once, then press Transcribe. For two different engines, choose a second model in Advanced. Leave it blank for two Whisper search strategies.</p>
  <h3>Review uncertainty</h3><p>Select highlighted words to play their audio. Check disagreements to compare the exact phrases. Use the pencil to edit and the checkmark to save. Cleaned mode removes English fillers. JSON includes original word evidence.</p>
+ <h3>Lecture review</h3><p>Adaptive chooses an English CPU decoder for each window. Under Advanced, add a glossary and choose a listening time. Start review to hear high-priority cues. The queue and glossary reflect the original audio analysis. Use arrow keys within a cue and Enter to play a word. Save an edit with Ctrl or Command and Enter, or press Escape to cancel.</p>
  <h3>Where does my data go?</h3><p>Files are processed on the computer running this server. Audio, settings and transcripts stay in ~/.syllabraid until deleted. Hybrid alone sends clips and related text to OpenAI after consent. Resuming a Hybrid job continues under the same consent and budget.</p>
  <p>Sample from LibriSpeech, 1272-128104-0000, © 2014 Vassil Panayotov, CC BY 4.0. See THIRD_PARTY.md.</p>`;
   $("dialog").showModal();
@@ -384,7 +447,7 @@ $("dialog").onclose = () => (modal = "");
 async function refresh() {
   const prev = data;
   data = await api("status");
-  if (!prev && !data.models.base) {
+  if (!prev && !data.models.base && mode !== "adaptive") {
     const n = Object.keys(names).find(
       (k) => k !== "speakers" && k !== "parakeet" && data.models[k],
     );
@@ -453,6 +516,42 @@ async function showJob() {
     await refresh();
   };
 }
+function listeningPlan(doc) {
+  const queue = doc.review ?? [],
+    terms = doc.terminology ?? [],
+    plan = doc.allocation;
+  const sum = queue.reduce((s, q) => s + q.seconds, 0);
+  const explain = plan
+    ? `<details class="routing">
+    <summary>Model choices · ${doc.audit.length} ${doc.audit.length === 1 ? "window" : "windows"} · ${plan.retries} rechecked · ${plan.predicted_cpu.toFixed(1)} of ${plan.estimated_ceiling.toFixed(1)} estimated CPU seconds</summary>
+    <small>Estimated error means at least one edit in the decoded window. These estimates come from English audiobooks and can be wrong on new material. Actual decoder time was ${plan.decoder_seconds.toFixed(1)} seconds.</small>
+    <div class="evidence">${doc.audit.map((a) => `<button data-time="${a.offset}">${clock(a.offset)} · ${esc(a.routing.initial)}${a.routing.initial !== a.routing.final ? " → " + esc(a.routing.final) : ""} · ${Math.round(100 * a.risk.any_error)}% estimated error · ${a.candidates[0].words.length ? "" : "Check for missing speech · "}${a.routing.predicted_cpu.toFixed(1)} CPU s</button>`).join("")}</div>
+    </details>`
+    : "";
+  if (!queue.length && !terms.length) return explain;
+  return (
+    `<div class="review-plan">
+    ${
+      queue.length
+        ? `<details><summary><strong>Listening queue</strong> · ${queue.length} ${queue.length === 1 ? "passage" : "passages"} · ${Math.ceil(sum - 1e-8)}s</summary>
+    <div class="evidence">${queue.map((q, i) => `<button data-cue="${i}">${i + 1}. ${clock(q.start)} · ${esc(q.flags.join(", ") || (q.calibrated ? "Estimated risk" : "Low confidence"))} · <span id="preview${q.index}">${esc(doc.segments[q.index].text.slice(0, 90))}</span></button>`).join("")}</div></details>
+    <button id="nextCue">${icon("headphones")}Start review</button>`
+        : ""
+    }
+    ${terms.length ? `<details id="matches"><summary>Glossary · ${terms.length} ${terms.length === 1 ? "match" : "matches"}</summary><div class="evidence">${terms.map((m) => `<button data-time="${m.start}">${clock(m.start)} · ${esc(m.term)}${m.alias ? " · heard “" + esc(m.observed) + "”" : ""}</button>`).join("")}</div></details>` : ""}
+    </div>` + explain
+  );
+}
+function wordInfo(w) {
+  return [
+    w.flags.join(", "),
+    w.error_probability == null
+      ? Math.round(100 * w.confidence) + "% model confidence"
+      : Math.round(100 * w.error_probability) + "% estimated error",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
 function transcript(doc, path, banner) {
   const { segments, words, audit, settings } = doc;
   const runtime = [
@@ -479,6 +578,7 @@ function transcript(doc, path, banner) {
     banner +
     `<p>${clock(doc.duration)} · ${esc(modes[settings.mode][1])} · ${esc(runtime || settings.model)} · ${esc(languages.join(", ") || "Auto")} · ${settings.clean ? "Cleaned" : "Verbatim"}</p>
  ${settings.mode === "hybrid" ? `<p>Reserved $${doc.reserved_usd.toFixed(4)} · Estimated successful requests $${charges.toFixed(4)} · ${esc([...new Set(reports.map((a) => a.cloud.status))].join(" · ") || "No requests")}</p>` : ""}
+ ${listeningPlan(doc)}
  <div class="toolbar"><input type="search" id="search" placeholder="Search transcript" aria-label="Search transcript">
  <label class="check"><input type="checkbox" id="flagged">Flagged (${words.filter((w) => w.flags.length).length})</label>
  <button id="compare">${icon("layers-3")}Disputes (${disputes.length})</button>
@@ -486,7 +586,7 @@ function transcript(doc, path, banner) {
  <a class="link" id="export">${icon("download")}Export</a></div>
  <div class="evidence" id="evidence" hidden><b>Original evidence · selected reading in bold</b>
  ${disputes.map((d) => `<button data-time="${d.time}">${clock(d.time)} &nbsp;<span>${d.options.map((t, i) => `${esc(d.sources[i])} ${d.selected === i ? "<b>" : ""}${esc(t || "∅")}${d.selected === i ? "</b>" : ""}`).join(" &nbsp; / &nbsp; ")} ${d.cloud ? " · Astra " + esc(d.cloud.choice) + " " + Math.round(d.cloud.confidence * 100) + "%" : ""}</span></button>`).join("") || "No competing readings."}</div>
- <div class="player"><audio id="player" controls preload="metadata" src="/api/${path}/audio"></audio></div>
+ <div class="player"><div id="activeQueue" hidden><span id="queueNow" role="status"></span><button id="stepCue">Next passage</button></div><audio id="player" controls preload="metadata" src="/api/${path}/audio"></audio></div>
  <div id="cues"></div>`;
   const link = () =>
     ($("export").href = "/api/" + path + "/export/" + $("format").value);
@@ -507,7 +607,7 @@ function transcript(doc, path, banner) {
           .slice(seg.first, seg.last + 1)
           .map(
             (w, k) =>
-              `<span id="w${seg.first + k}" data-time="${w.start}" title="${esc(w.flags.join(", "))} ${Math.round(100 * w.confidence)}%" class="${w.flags.length ? "flag" : ""}">${esc(k ? w.text : w.text.trimStart())}</span>`,
+              `<span id="w${seg.first + k}" data-time="${w.start}" role="button" tabindex="${k ? -1 : 0}" aria-label="${esc(w.text.trim())} · ${esc(wordInfo(w))}" title="${esc(wordInfo(w))}" class="${w.flags.length ? "flag" : ""}">${esc(k ? w.text : w.text.trimStart())}</span>`,
           )
           .join("")
       : esc(seg.text);
@@ -529,11 +629,91 @@ function transcript(doc, path, banner) {
   const player = $("player");
   player.onerror = () =>
     toast("Playback unavailable. Check that the audio cache still exists.");
+  let stopAt = null,
+    position = -1;
+  function stopReview() {
+    stopAt = null;
+    $("queueNow").textContent = "";
+    $("activeQueue").hidden = true;
+  }
+  async function listen(index) {
+    if (dirty) return toast("Save your current edit first.");
+    const queue = doc.review;
+    position = index % queue.length;
+    const q = queue[position];
+    const target = $("s" + q.index);
+    $("search").value = "";
+    $("flagged").checked = false;
+    filter();
+    $("queueNow").textContent =
+      "Review " +
+      (position + 1) +
+      " of " +
+      queue.length +
+      " · " +
+      clock(q.start) +
+      " · " +
+      (q.flags.join(", ") || "Listen for errors");
+    $("nextCue").textContent =
+      position + 1 === queue.length ? "Replay queue" : "Next passage";
+    $("activeQueue").hidden = false;
+    $("stepCue").textContent = $("nextCue").textContent;
+    stopAt = q.start + q.seconds;
+    target.scrollIntoView({ block: "center" });
+    player.currentTime = q.start;
+    await player.play();
+  }
+  if ($("nextCue")) $("nextCue").onclick = () => listen(position + 1);
+  $("stepCue").onclick = () => listen(position + 1);
+  $("review").onkeydown = (e) => {
+    if (e.target.id === "edit") {
+      if (e.target.readOnly) return;
+      const save = $("review").querySelector("[data-save]");
+      if (e.key === "Escape") {
+        const i = +save.dataset.save;
+        $("s" + i).outerHTML = draw(i);
+        dirty = false;
+        $("search").disabled = $("flagged").disabled = false;
+        $("s" + i)
+          .querySelector("[data-edit]")
+          .focus();
+      } else if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        save.click();
+      }
+      return;
+    }
+    if (!e.target.matches(".copy [data-time]")) return;
+    if (["Enter", " "].includes(e.key)) {
+      e.preventDefault();
+      e.target.click();
+    }
+    if (["ArrowRight", "ArrowLeft"].includes(e.key)) {
+      e.preventDefault();
+      const next =
+        e.key === "ArrowRight"
+          ? e.target.nextElementSibling
+          : e.target.previousElementSibling;
+      if (next?.matches("[data-time]")) {
+        e.target.tabIndex = -1;
+        next.tabIndex = 0;
+        next.focus();
+      }
+    }
+  };
   $("review").onclick = async (e) => {
+    const jump = e.target.closest("[data-cue]");
+    if (jump) return listen(+jump.dataset.cue);
     const target = e.target.closest("[data-time],[data-edit],[data-save]");
     if (!target) return;
     const { time, edit, save } = target.dataset;
     if (time != null) {
+      stopReview();
+      if (!dirty && e.target.closest(".evidence")) {
+        $("search").value = "";
+        $("flagged").checked = false;
+        filter();
+      }
       player.currentTime = Math.max(0, +time - 0.08);
       await player.play();
       return;
@@ -553,16 +733,30 @@ function transcript(doc, path, banner) {
       $("search").disabled = $("flagged").disabled = true;
     } else if (save != null) {
       const text = $("edit").value;
-      await api(path, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify([{ index: +save, text }]),
-      });
+      if (target.disabled) return;
+      target.disabled = true;
+      $("edit").readOnly = true;
+      try {
+        await api(path, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify([{ index: +save, text }]),
+        });
+      } finally {
+        target.disabled = false;
+        if (target.isConnected && $("edit")) $("edit").readOnly = false;
+      }
+      if (selected !== loaded || !target.isConnected) return;
       Object.assign(segments[save], { text, edited: true });
+      if ($("preview" + save))
+        $("preview" + save).textContent = text.slice(0, 90);
       $("s" + save).outerHTML = draw(+save);
       $("search").disabled = $("flagged").disabled = false;
       dirty = false;
       filter();
+      $("s" + save)
+        .querySelector("[data-edit]")
+        .focus();
       toast("Edit saved");
     }
   };
@@ -570,6 +764,10 @@ function transcript(doc, path, banner) {
     word = -1;
   player.ontimeupdate = () => {
     const t = player.currentTime;
+    if (stopAt != null && t >= stopAt) {
+      player.pause();
+      stopAt = null;
+    }
     let a = 0,
       b = segments.length;
     while (a < b) {

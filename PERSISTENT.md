@@ -28,3 +28,15 @@ Implemented as an opt-in fifth mode. It pins CPU int8 Tiny + Parakeet for Englis
 The offline Python entry point accepts explicit decoder objects, a reconciler and cooperative cancellation. It removes temporary media on return. CLI and GUI retain durable jobs. A time-limited cue queue and a separate term/alias index focus listening without rewriting speech. A 39-minute MIT OCW lecture and a 22-turn AMI sample are separate transfer checks. Model weights and reference transcripts remain outside Git.
 
 The first expanded test run passed 65 tests and caught one stale monkeypatch after moving VAD imports out of library startup. The test now patches the underlying VAD call, retaining continuity assertions. Retest, full GUI exercise and final held-out scoring still pending.
+
+### External checks and secondary analyses, before full test replay
+
+AMI SDM, 22 turns of 2–18 s from the first test shard, 291 reference words. Frozen Direct 75 made 116 errors (44.0 CPU s), Parakeet 94 (46.4 CPU s), Tiny 173 (40.7 CPU s) and Always pair 98 (87.1 CPU s). Direct 75 segment ECE worsened from 15.42% raw to 21.23% fitted. These estimates are not universal. No refit on transfer data. Use standalone Parakeet as an important control on meeting speech. See benchmarks/transfer.py.
+
+Run an additional 30 French and 30 Spanish FLEURS clips per the test TSV ordering after the ten used in 0.1. Also add eight fresh segments per Earnings-22 call skipping the previous four. Keep adaptive disabled for non-English. In the main study also report job-size sensitivity for 1, 8 and 32 windows, as well as a fixed 10% listening-time simulation comparing raw and fitted emitted risk to uninformed review. This simulation is separate from UI cue scheduling. Score 95% paired (speaker, source) intervals at the frozen choices. The 0.1 trigger here sees greedy Tiny and the same Parakeet model, not the 0.1 default decoder.
+
+### GUI and library milestone
+
+Added protocol examples and docs/API.md, a glossary reader and term jumps, model-choice inspector, calibrated word hints, review playback, arrow-key word navigation and keyboard save/cancel. Chromium on Linux passed the full sample path on both engines with mobile width checks. The first two browser scripts caught test assumptions about a duplicate hidden queue label and model values after reload. Scope selectors to visible cues and explicitly set model preferences. The refreshed queue label after saving was also separately tested. Short single-window jobs cannot take fractional upgrades.
+
+Timing-sensitive resources on this CPU are constrained by overlapping trials. Record measured wall time and process CPU time separately. The extra 24 call segments and 60 multilingual clips have no identifier overlap with previous panels. Numeric exports only. The held-out 1,000 recording job is still running.

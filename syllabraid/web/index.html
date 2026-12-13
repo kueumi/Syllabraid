@@ -97,9 +97,42 @@
           </div>
           <div class="rowtitle"><h2>Transcription mode</h2></div>
           <div id="modes" role="group" aria-label="Transcription mode"></div>
+          <div id="adaptive" hidden>
+            <div class="fields">
+              <label
+                >Extra CPU budget
+                <select id="effort">
+                  <option value="0">0% · minimum cost</option>
+                  <option value=".25">25% · economical</option>
+                  <option value=".5">50% · balanced</option>
+                  <option value=".75" selected>75% · quality</option>
+                  <option value="1">100% · full</option>
+                </select>
+              </label>
+              <label
+                >Reserve for second passes
+                <select id="reserve">
+                  <option value="0">None · route once</option>
+                  <option value=".25">25% · selective checks</option>
+                  <option value=".5">50% · selective checks</option>
+                  <option value="1">100% · decide later</option>
+                </select>
+              </label>
+              <small
+                >Tiny and Parakeet on CPU. Trained on English audiobooks. The
+                budget covers a share of the estimated cost above the cheapest
+                route. Actual time varies. Use longer recordings for a mix of
+                models.</small
+              >
+            </div>
+          </div>
           <div class="rowtitle">
             <h2>Transcript settings</h2>
-            <button id="advanced">
+            <button
+              id="advanced"
+              aria-expanded="false"
+              aria-controls="advancedPanel"
+            >
               <i data-icon="sliders-horizontal"></i>Advanced
             </button>
           </div>
@@ -167,6 +200,39 @@
                 placeholder="Names and technical terms, separated by commas"
                 maxlength="500"
             /></label>
+            <div class="fields dictionary">
+              <label
+                >Review glossary
+                <textarea
+                  id="glossary"
+                  rows="3"
+                  maxlength="90500"
+                  placeholder="eigenvalue | eigen value&#10;linear algebra"
+                ></textarea>
+                <small
+                  >One term per line. Separate aliases with |. Matches keep the
+                  original words.</small
+                >
+              </label>
+              <label
+                >Load glossary from a text file
+                <input type="file" accept=".txt,text/plain" id="dictionary" />
+              </label>
+              <label
+                >Listening queue in seconds
+                <input
+                  type="number"
+                  id="review_seconds"
+                  min="0"
+                  max="86400"
+                  value="120"
+                />
+                <small
+                  >Prioritize passages for review within this time. Enter 0 to
+                  skip.</small
+                >
+              </label>
+            </div>
             <label class="check"
               ><input type="checkbox" id="denoise" /> Reduce steady background
               noise</label
