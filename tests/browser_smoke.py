@@ -74,7 +74,7 @@ def main():
         page.wait_for_selector("#cues .cue", timeout=240000)
         assert "gospel" in page.inner_text("#cues").lower()
         assert "estimated error" in page.locator("#w0").get_attribute("title")
-        assert "1 matches" in page.inner_text("#matches") or "1 match" in page.inner_text("#matches")
+        assert "1 match" in page.inner_text("#matches")
         page.click(".routing summary")
         assert "parakeet" in page.inner_text(".routing")
         if os.getenv("SYLLABRAID_SHOTS"):

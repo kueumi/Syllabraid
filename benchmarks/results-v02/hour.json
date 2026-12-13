@@ -1,0 +1,14 @@
+{
+  "duration": 3600.0,
+  "speech_copies": 12,
+  "snippet_duration": 5.855,
+  "blocks_with_words": 12,
+  "windows": 12,
+  "words": 204,
+  "checkpoint_files_reused": 3,
+  "word_midpoints_in_inserted_silence": 0,
+  "elapsed": 85.50868342300055,
+  "cpu": 48.058503386,
+  "peak": 504807424,
+  "pcm_bytes": 115200044
+}

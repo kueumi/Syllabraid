@@ -65,3 +65,29 @@ def test_public_measurements():
     for fn in [figures.frontier, figures.calibration]:
         root = ET.fromstring(fn(metrics))
         assert root.tag.endswith("svg")
+
+
+def test_download_verification_and_layout(tmp_path):
+    import hashlib
+    import io
+    import tarfile
+
+    from benchmarks.acquire import DATA, SHA, download, extract_libri
+
+    assert set(SHA) == {name for panel in DATA.values() for name in panel}
+    archive = tmp_path / "dev-clean.tar.gz"
+    with tarfile.open(archive, "w:gz") as t:
+        for path in [
+            "LibriSpeech/dev-clean/1/2/1-2.trans.txt",
+            "LibriSpeech/dev-clean/1/2/1-2-0000.flac",
+            "LibriSpeech/README",
+        ]:
+            entry = tarfile.TarInfo(path)
+            entry.size = 4
+            t.addfile(entry, io.BytesIO(b"test"))
+    assert hashlib.sha256(archive.read_bytes()).hexdigest() != SHA[archive.name]
+    with pytest.raises(ValueError, match="Digest mismatch"):
+        download("", archive, True)
+    extract_libri(archive)
+    assert (tmp_path / "LibriSpeech/dev-clean/1/2/1-2-0000.flac").read_bytes() == b"test"
+    assert not (tmp_path / "LibriSpeech/README").exists()

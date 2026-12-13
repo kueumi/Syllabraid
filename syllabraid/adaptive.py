@@ -66,6 +66,7 @@ def first_pass(
         quotes.append(routing.quote(len(x) / audio.RATE, signal, params))
     names, limit, balance = routing.plan(quotes, s.effort, s.reserve)
     timings = []
+    cpu_times = []
     risks = []
 
     def run(i, name):
@@ -75,11 +76,13 @@ def first_pass(
             return read(path)
         x = waveform(i)
         start = time.perf_counter()
+        cpu_start = time.process_time()
         h = models.decode(name, s, x, 1)
+        cpu = time.process_time() - cpu_start
         elapsed = time.perf_counter() - start
         mark(h, s.threshold)
         evidence = routing.estimate(h, quotes[i].seconds, signals[i], params)
-        pack = {"candidate": asdict(h), "risk": evidence, "seconds": elapsed}
+        pack = {"candidate": asdict(h), "risk": evidence, "seconds": elapsed, "cpu_seconds": cpu}
         save(path, pack)
         return pack
 
@@ -88,10 +91,17 @@ def first_pass(
         data = run(i, name)
         risks.append(data["risk"])
         timings.append(data["seconds"])
+        cpu_times.append(data.get("cpu_seconds"))
     changed = routing.rescue(quotes, names, risks, balance) if s.reserve else set()
     for pos, i in enumerate(sorted(changed)):
         progress(0.76 + 0.11 * pos / len(changed), f"Checking {pos + 1} of {len(changed)}")
-        timings[i] += run(i, "parakeet")["seconds"]
+        second = run(i, "parakeet")
+        timings[i] += second["seconds"]
+        cpu_times[i] = (
+            cpu_times[i] + second["cpu_seconds"]
+            if cpu_times[i] is not None and "cpu_seconds" in second
+            else None
+        )
     routes = []
     for i, (q, name) in enumerate(zip(quotes, names, strict=True)):
         cost = getattr(q, name) + (q.parakeet if i in changed else 0.0)
@@ -102,6 +112,7 @@ def first_pass(
                 "quote": asdict(q),
                 "predicted_cpu": cost,
                 "decoder_seconds": timings[i],
+                "decoder_cpu_seconds": cpu_times[i],
                 "first_error_probability": risks[i]["any_error"],
                 "retry_gain": risks[i]["recoverable"],
             }
@@ -116,6 +127,7 @@ def first_pass(
         "predicted_cpu": total,
         "retries": len(changed),
         "decoder_seconds": sum(timings),
+        "decoder_cpu_seconds": sum(cpu_times) if None not in cpu_times else None,
     }, routes
 
 

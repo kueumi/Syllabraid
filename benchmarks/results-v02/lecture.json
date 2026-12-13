@@ -1,0 +1,85 @@
+{
+  "nw": 4910,
+  "nc": 23900,
+  "we": 524,
+  "ce": 1830,
+  "seconds": 2361.099,
+  "windows": 152,
+  "elapsed": 1414.378362757,
+  "cpu": 762.310442635,
+  "peak": 2192650240,
+  "allocation": {
+    "profile": "en-cpu-1",
+    "policy_sha256": "f550d7d717f8fa704ef68a68a93f3202b6acf5254fcbd53904c8d8af5f31d35a",
+    "estimated_ceiling": 414.5068311374705,
+    "predicted_cpu": 414.1894228416961,
+    "retries": 0,
+    "decoder_seconds": 1382.1395931110046
+  },
+  "terms": {
+    "linear algebra": [
+      5,
+      5
+    ],
+    "eigenvalue": [
+      0,
+      0
+    ],
+    "eigenvector": [
+      0,
+      0
+    ],
+    "coefficient matrix": [
+      1,
+      1
+    ],
+    "matrix": [
+      43,
+      44
+    ],
+    "elimination": [
+      4,
+      3
+    ],
+    "dot product": [
+      2,
+      2
+    ],
+    "linear combination": [
+      12,
+      11
+    ],
+    "column space": [
+      0,
+      0
+    ],
+    "row picture": [
+      12,
+      11
+    ],
+    "column picture": [
+      9,
+      8
+    ],
+    "gaussian elimination": [
+      0,
+      0
+    ],
+    "determinant": [
+      0,
+      0
+    ],
+    "orthogonal": [
+      0,
+      0
+    ],
+    "null space": [
+      0,
+      0
+    ]
+  },
+  "listening_seconds": 119.90599999999998,
+  "review_cues": 43,
+  "cues": 607,
+  "parakeet": 126
+}

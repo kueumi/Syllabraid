@@ -11,12 +11,16 @@ from pathlib import Path
 from syllabraid import Settings, export, transcribe
 
 options = Settings(
-    mode="adaptive", threads=1, effort=0.75, reserve=0.0,
+    mode="adaptive",
+    threads=1,
+    effort=0.75,
+    reserve=0.0,
     review_seconds=90,
     glossary=["eigenvector | eigen vector", "linear transformation"],
 )
 result = transcribe(
-    "lecture.m4a", options,
+    "lecture.m4a",
+    options,
     progress=lambda fraction, stage: print(f"{fraction:.0%} {stage}"),
 )
 for item in result["review"]:
@@ -53,10 +57,12 @@ A `Reconciler` receives `(candidates, terms)` and returns `(selected_words, deci
 | `audit[]` | Window offset and end in file time, language, candidates with **window-relative** times, disputed readings, cloud status, optional routing and risk |
 | `audit[].routing` | Initial and final model, estimated CPU charges, predicted gain and actual decoder wall time. On retry, candidate zero is the retained expert |
 | `audit[].risk` | Estimated probability of at least one window edit, expected edit count and recoverable count estimate. Values precede overlap cropping |
-| `allocation` | Null outside Adaptive. Includes profile, configuration fingerprint, CPU quote, ceiling, rechecks and decoder wall seconds |
+| `allocation` | Null outside Adaptive. Includes profile, configuration fingerprint, CPU quote, ceiling, rechecks, decoder wall seconds and decoder process CPU seconds |
 | `review[]` | Priority order, zero-based cue `index`, start, estimated listening seconds, flags and a heuristic score. `calibrated` denotes availability of fitted word probabilities |
 | `terminology[]` | Matched canonical term, original wording, whether an alias matched, inclusive word indices and file start time |
 | `turns`, `reserved_usd` | Anonymous speaker spans and amount reserved for cloud verification. Python calls always reserve zero |
+
+In Adaptive, `decoder_seconds` and `decoder_cpu_seconds` sum the wall and process CPU measurements of selected calls, including model loads. Concurrent activity in the same process can contribute. Resumed jobs include measurements from completed chunks. CPU seconds are null when an old cache lacks measurements.
 
 Edits change cue text. Word evidence, warnings, ranking and original terminology hits stay tied to the recognition result. Do not interpret original word times as a fresh alignment of edits. Word estimates cover emitted words only. A gap or empty window may hide missing speech. Never discard a recording solely on the basis of a confidence estimate.
 

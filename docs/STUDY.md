@@ -88,3 +88,13 @@ python -m benchmarks.study runs
 ```
 
 This writes to `runs/report`. Do not push any files from your run directory. The smaller [0.1 protocol](BENCHMARKS.md) covers forced-alignment timestamp errors, silence insertions and constructed speaker trials. Those measurements are historical and cannot be attributed to Adaptive.
+
+## Interruption and sparse-hour test
+
+```sh
+python -m benchmarks.endurance
+```
+
+This uses a disposable job root and the bundled 5.855-second sample every five minutes for one hour. It cancels on the fourth first-pass message and checks that the first three saved decodes have identical file modification times after resume. It tests WAV conversion, mapped PCM, VAD, recovery and chronological assembly. A word midpoint inside known added silence is counted as a possible false detection. This proxy also responds to timestamp drift. The long gaps make this an intentionally light recognition workload. It cannot estimate throughput on an hour of continuous speech.
+
+The lecture trial was started during development. It initially used the raw, timing and glossary warnings alongside fitted scores. The released queue adds a warning when fitted word error risk reaches 20%. The controls script reconstructs the final review policy on the same words, preserving the initial run's original queue counts separately. The decoder-choice and recognition policies did not change. Later builds also log per-decode process CPU time. The original trial measured process CPU for the whole run and wall time for individual decodes.

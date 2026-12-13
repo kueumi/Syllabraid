@@ -524,7 +524,7 @@ function listeningPlan(doc) {
   const explain = plan
     ? `<details class="routing">
     <summary>Model choices · ${doc.audit.length} ${doc.audit.length === 1 ? "window" : "windows"} · ${plan.retries} rechecked · ${plan.predicted_cpu.toFixed(1)} of ${plan.estimated_ceiling.toFixed(1)} estimated CPU seconds</summary>
-    <small>Estimated error means at least one edit in the decoded window. These estimates come from English audiobooks and can be wrong on new material. Actual decoder time was ${plan.decoder_seconds.toFixed(1)} seconds.</small>
+    <small>Estimated error means at least one edit in the decoded window. These estimates come from English audiobooks and can be wrong on new material. Measured decoder time including model load was ${plan.decoder_seconds.toFixed(1)} seconds${plan.decoder_cpu_seconds!=null?" ("+plan.decoder_cpu_seconds.toFixed(1)+" process CPU seconds)":""}.</small>
     <div class="evidence">${doc.audit.map((a) => `<button data-time="${a.offset}">${clock(a.offset)} · ${esc(a.routing.initial)}${a.routing.initial !== a.routing.final ? " → " + esc(a.routing.final) : ""} · ${Math.round(100 * a.risk.any_error)}% estimated error · ${a.candidates[0].words.length ? "" : "Check for missing speech · "}${a.routing.predicted_cpu.toFixed(1)} CPU s</button>`).join("")}</div>
     </details>`
     : "";

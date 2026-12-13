@@ -5,7 +5,18 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "syllabraid"
 version = "0.2.0"
-description = "Offline transcription with reviewable speech recognition disagreements"
+description = "Offline transcription with budgeted CPU inference and timestamped human review"
+keywords = ["transcription", "speech-recognition", "whisper", "parakeet", "captions"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Education",
+  "Intended Audience :: Science/Research",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Multimedia :: Sound/Audio :: Speech",
+]
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
 license = "Apache-2.0"

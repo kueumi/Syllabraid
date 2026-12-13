@@ -44,3 +44,13 @@ Timing-sensitive resources on this CPU are constrained by overlapping trials. Re
 ### Measurement pipeline
 
 Implemented benchmarks.study, transfer checks, the listening simulation, paired speaker bootstrap intervals and reproducible SVG plots. All twelve local research archives and metadata files matched benchmarks/data.sha256. Ran the real Linux Chromium smoke test and numerical unit tests. External resources are not bundled. See docs/ADAPTIVE.md for calculations and docs/STUDY.md for exact commands. The 24 fresh Earnings-22 segments contain 644 reference words. Tiny, Parakeet, Direct 75, the legacy trigger and Always pair made 131, 90, 98, 83 and 90 errors respectively. Fitted window ECE was worse than the raw product on that transfer sample. The older trigger deserves to stay available. No changes to frozen weights. The new study's test panel, lecture controls and multilingual extension are still processing.
+
+### Long-form checks
+
+MIT lecture trial completed. 2,361.099 seconds of captioned audio, 152 windows, 126 Parakeet selections and 26 Tiny. 524 / 4,910 word edits against captions, 1,830 / 23,900 character edits. Wall 1,414.38 seconds under shared load, 762.31 process CPU seconds, peak 2,192,650,240 bytes. The warm routing quote of 414.19 seconds did not predict total CPU consumption well. Added actual decoder CPU and wall time to the API/UI for future jobs without changing routing. Controls and review simulation use the same exact words. The controls also apply the final 0.20 advisory warning that was added while the original long trial was running.
+
+The synthetic sparse hour trial detected words in 12/12 separated sample blocks, with no word midpoints in added silence. Cancellation and recovery reused three stored decodes with unchanged mtimes. Duration 85.51 seconds under load, peak 504,807,424 bytes. This does not represent an hour of continuous transcription. Reproduce with python -m benchmarks.endurance. Timing figures come from a busy cloud CPU, never a GPU.
+
+### Release infrastructure
+
+The app now displays measured process CPU and wall seconds separately, including model loads. The final Chromium smoke run with the installed int8 models passed saving, playback, queue, glossary import, adaptive profile settings, old modes, keyboard shortcuts, export and mobile overflow checks. Numeric input digests were checked offline. Added CI review artifacts, a PR template, release notes and a roadmap. No action posts to a registry. Ordinary users can launch with the existing desktop scripts. The Python entry point always remains local. Preserved v0.1.0 ZIP and wheel separately.

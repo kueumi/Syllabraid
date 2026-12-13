@@ -1,0 +1,37 @@
+name: Build review artifacts
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  verify-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --python 3.12 --locked --all-extras
+      - run: uv run --no-sync pytest -q
+      - name: Rebuild numeric report without downloading speech data
+        run: |
+          OPENBLAS_NUM_THREADS=1 uv run --no-sync python -m benchmarks.study
+          git diff --exit-code -- docs/TABLES.md docs/cost.svg docs/confidence.svg
+      - name: Build source and wheel
+        run: |
+          VERSION=$(uv version --short)
+          uv build --wheel
+          git archive --format=zip --prefix=Syllabraid/ -o "dist/Syllabraid-$VERSION.zip" HEAD
+          cd dist
+          sha256sum *.zip *.whl > "SHA256SUMS-$VERSION"
+      - name: Smoke test installed wheel
+        run: |
+          uv venv --python 3.12 /tmp/wheel
+          uv pip install --python /tmp/wheel/bin/python dist/*.whl
+          cd /tmp
+          /tmp/wheel/bin/python -c "from syllabraid.routing import profile; assert profile()['version']=='en-cpu-1'"
+          /tmp/wheel/bin/syllabraid models
+      - uses: actions/upload-artifact@v4
+        with:
+          name: syllabraid-review
+          path: dist/
+          retention-days: 7

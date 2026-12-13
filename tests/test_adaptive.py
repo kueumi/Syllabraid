@@ -130,6 +130,7 @@ def test_adaptive_resume_and_empty(monkeypatch, tmp_path):
         engine.process(raw, s, tmp_path)
     assert (tmp_path / "decode-0-parakeet.json").exists()
     doc = engine.process(raw, s, tmp_path)
+    assert doc["allocation"]["decoder_cpu_seconds"] >= 0
     assert len(calls) == 3
     assert doc == engine.process(raw, s, tmp_path)
     assert doc["allocation"]["predicted_cpu"] <= doc["allocation"]["estimated_ceiling"]
@@ -210,3 +211,37 @@ def test_real_adaptive(effort):
     assert doc["words"] and doc["review"]
     assert doc["audit"][0]["routing"]["final"] == ("tiny" if effort == 0 else "parakeet")
     assert all(0 <= w["error_probability"] <= 1 for w in doc["words"])
+
+
+def test_recheck_budget_and_recovery(monkeypatch, tmp_path):
+    monkeypatch.setattr(audio, "windows", lambda *_: [(i * 80000, (i + 1) * 80000) for i in range(4)])
+    monkeypatch.setattr(routing, "quote", lambda seconds, *_: routing.Quote(seconds, 1, 2, 1))
+    calls = []
+
+    def decoder(name, *_):
+        calls.append(name)
+        return Hypothesis(name, [Word(" missed" if name == "tiny" else " mist", 1, 1.5, 0.5)])
+
+    def estimate(h, *_):
+        return {
+            "any_error": 0.65,
+            "recoverable": 1 if h.source == "tiny" else 0,
+            "word_error": [0.3],
+            "expected_edits": 0.7,
+        }
+
+    monkeypatch.setattr(models, "decode", decoder)
+    monkeypatch.setattr(routing, "estimate", estimate)
+    raw = np.zeros(320000, dtype="<i2")
+    options = Settings(mode="adaptive", effort=0.5, reserve=1)
+    result = engine.process(raw, options, tmp_path)
+    assert calls == ["tiny"] * 4 + ["parakeet"]
+    first = result["audit"][0]
+    assert first["routing"]["initial"] == "tiny" and first["routing"]["final"] == "parakeet"
+    assert result["words"][0]["text"] == " mist"
+    assert {"estimated error risk", "disputed"} <= set(result["words"][0]["flags"])
+    assert first["decisions"][0]["options"] == ["mist", "missed"]
+    assert result["allocation"]["predicted_cpu"] == result["allocation"]["estimated_ceiling"] == 6
+    assert result["allocation"]["retries"] == 1
+    assert engine.process(raw, options, tmp_path) == result
+    assert len(calls) == 5
