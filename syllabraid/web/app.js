@@ -437,7 +437,7 @@ $("help").onclick = () => {
   $("content").innerHTML =
     `<h3>Get started</h3><p>Choose files or a sample. Install the selected model once, then press Transcribe. For two different engines, choose a second model in Advanced. Leave it blank for two Whisper search strategies.</p>
  <h3>Review uncertainty</h3><p>Select highlighted words to play their audio. Check disagreements to compare the exact phrases. Use the pencil to edit and the checkmark to save. Cleaned mode removes English fillers. JSON includes original word evidence.</p>
- <h3>Lecture review</h3><p>Adaptive chooses an English CPU decoder for each window. Under Advanced, add a glossary and choose a listening time. Start review to hear high-priority cues. The queue and glossary reflect the original audio analysis. Use arrow keys within a cue and Enter to play a word. Save an edit with Ctrl or Command and Enter, or press Escape to cancel.</p>
+ <h3>Lecture review</h3><p>Adaptive chooses an English CPU decoder for each window. To use a single model with fitted risk estimates, select Fast, English, CPU and Tiny or Parakeet, with denoising off. Under Advanced, add a glossary and choose a listening time. Start review to hear high-priority cues. The queue and glossary reflect the original audio analysis. Use arrow keys within a cue and Enter to play a word. Save an edit with Ctrl or Command and Enter, or press Escape to cancel.</p>
  <h3>Where does my data go?</h3><p>Files are processed on the computer running this server. Audio, settings and transcripts stay in ~/.syllabraid until deleted. Hybrid alone sends clips and related text to OpenAI after consent. Resuming a Hybrid job continues under the same consent and budget.</p>
  <p>Sample from LibriSpeech, 1272-128104-0000, © 2014 Vassil Panayotov, CC BY 4.0. See THIRD_PARTY.md.</p>`;
   $("dialog").showModal();
@@ -524,10 +524,19 @@ function listeningPlan(doc) {
   const explain = plan
     ? `<details class="routing">
     <summary>Model choices · ${doc.audit.length} ${doc.audit.length === 1 ? "window" : "windows"} · ${plan.retries} rechecked · ${plan.predicted_cpu.toFixed(1)} of ${plan.estimated_ceiling.toFixed(1)} estimated CPU seconds</summary>
-    <small>Estimated error means at least one edit in the decoded window. These estimates come from English audiobooks and can be wrong on new material. Measured decoder time including model load was ${plan.decoder_seconds.toFixed(1)} seconds${plan.decoder_cpu_seconds!=null?" ("+plan.decoder_cpu_seconds.toFixed(1)+" process CPU seconds)":""}.</small>
+    <small>Estimated error means at least one edit in the decoded window. These estimates come from English audiobooks and can be wrong on new material. Measured decoder time including model load was ${plan.decoder_seconds.toFixed(1)} seconds${plan.decoder_cpu_seconds != null ? " (" + plan.decoder_cpu_seconds.toFixed(1) + " process CPU seconds)" : ""}.</small>
     <div class="evidence">${doc.audit.map((a) => `<button data-time="${a.offset}">${clock(a.offset)} · ${esc(a.routing.initial)}${a.routing.initial !== a.routing.final ? " → " + esc(a.routing.final) : ""} · ${Math.round(100 * a.risk.any_error)}% estimated error · ${a.candidates[0].words.length ? "" : "Check for missing speech · "}${a.routing.predicted_cpu.toFixed(1)} CPU s</button>`).join("")}</div>
     </details>`
-    : "";
+    : doc.audit.some((a) => a.risk)
+      ? `<details class="routing"><summary>Window risk · Single model</summary><small>Estimated chance of at least one error. These scores were fitted on English audiobooks. They can be unreliable on new material.</small>
+      <div class="evidence">${doc.audit
+        .filter((a) => a.risk)
+        .map(
+          (a) =>
+            `<button data-time="${a.offset}">${clock(a.offset)} · ${Math.round(a.risk.any_error * 100)}% estimated error${a.candidates[0].words.length ? "" : " · Check for missing speech"}</button>`,
+        )
+        .join("")}</div></details>`
+      : "";
   if (!queue.length && !terms.length) return explain;
   return (
     `<div class="review-plan">

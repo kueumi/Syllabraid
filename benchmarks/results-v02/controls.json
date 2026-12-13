@@ -1,0 +1,114 @@
+{
+  "scores": {
+    "tiny": {
+      "nw": 4910,
+      "nc": 23900,
+      "we": 490,
+      "ce": 1650
+    },
+    "parakeet": {
+      "nw": 4910,
+      "nc": 23900,
+      "we": 505,
+      "ce": 1790
+    },
+    "adaptive": {
+      "nw": 4910,
+      "nc": 23900,
+      "we": 524,
+      "ce": 1830
+    }
+  },
+  "review": {
+    "tiny": {
+      "emitted_words": 4964,
+      "word_errors": 401,
+      "queues": {
+        "warning bonus": {
+          "seconds": 119.9259999999995,
+          "cues": 89,
+          "reviewed_words": 375,
+          "reviewed_errors": 74
+        },
+        "raw": {
+          "seconds": 119.94199999999938,
+          "cues": 71,
+          "reviewed_words": 338,
+          "reviewed_errors": 65
+        },
+        "released": {
+          "seconds": 119.86599999999939,
+          "cues": 67,
+          "reviewed_words": 359,
+          "reviewed_errors": 88
+        },
+        "in order": {
+          "seconds": 119.70799999999996,
+          "cues": 33,
+          "reviewed_words": 278,
+          "reviewed_errors": 14
+        }
+      }
+    },
+    "parakeet": {
+      "emitted_words": 5104,
+      "word_errors": 453,
+      "queues": {
+        "warning bonus": {
+          "seconds": 119.91999999999963,
+          "cues": 55,
+          "reviewed_words": 271,
+          "reviewed_errors": 65
+        },
+        "raw": {
+          "seconds": 120.00000000000009,
+          "cues": 48,
+          "reviewed_words": 289,
+          "reviewed_errors": 76
+        },
+        "released": {
+          "seconds": 119.92000000000007,
+          "cues": 45,
+          "reviewed_words": 272,
+          "reviewed_errors": 79
+        },
+        "in order": {
+          "seconds": 117.65600000000002,
+          "cues": 30,
+          "reviewed_words": 255,
+          "reviewed_errors": 17
+        }
+      }
+    },
+    "adaptive": {
+      "emitted_words": 5074,
+      "word_errors": 465,
+      "queues": {
+        "warning bonus": {
+          "seconds": 119.84999999999997,
+          "cues": 63,
+          "reviewed_words": 355,
+          "reviewed_errors": 60
+        },
+        "raw": {
+          "seconds": 119.96200000000047,
+          "cues": 55,
+          "reviewed_words": 322,
+          "reviewed_errors": 63
+        },
+        "released": {
+          "seconds": 119.83800000000016,
+          "cues": 44,
+          "reviewed_words": 339,
+          "reviewed_errors": 81
+        },
+        "in order": {
+          "seconds": 118.56000000000004,
+          "cues": 32,
+          "reviewed_words": 267,
+          "reviewed_errors": 18
+        }
+      }
+    }
+  }
+}

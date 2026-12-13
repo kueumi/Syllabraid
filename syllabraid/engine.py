@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import adaptive, audio, models, review
+from . import adaptive, audio, models, review, routing
 from .cloud import Astra, Verifier
 from .config import PARAKEET_LANGUAGES, Hypothesis, Settings
 from .consensus import finish, mark, reconcile, retry
@@ -139,9 +139,27 @@ def process(
             if adaptive_mode:
                 hyps, chosen, decisions, risk = adaptive.chosen(cache, index, routes[index], bounds)
             else:
-                hyps = infer(audio.samples(clip), s, cancel, decoders)
+                x = audio.samples(clip)
+                hyps = infer(x, s, cancel, decoders)
+                # Fast can use a fitted risk model without installing the other recognizer.
+                if (
+                    s.mode == "fast"
+                    and s.language == "en"
+                    and not s.denoise
+                    and s.model in ("tiny", "parakeet")
+                    and strategy is None
+                    and hyps[0].runtime in ("cpu/int8", "cpu/int8_float32")
+                ):
+                    risk = routing.estimate(
+                        hyps[0], len(x) / audio.RATE, routing.acoustics(x), routing.profile()
+                    )
                 for h in hyps:
-                    h.words = [w for w in h.words if lo <= w.mid * audio.RATE + left < hi]
+                    keep = [lo <= w.mid * audio.RATE + left < hi for w in h.words]
+                    if risk:
+                        risk["word_error"] = [
+                            v for v, ok in zip(risk["word_error"], keep, strict=True) if ok
+                        ]
+                    h.words = [w for w, ok in zip(h.words, keep, strict=True) if ok]
                 chosen, decisions = merge(hyps, s.terms)
             report = {}
             if s.mode == "hybrid" and s.consent and decisions:
@@ -164,12 +182,14 @@ def process(
                     "cloud": report,
                 },
             }
-            if adaptive_mode:
+            if risk:
                 for word, p in zip(item["words"], risk.pop("word_error"), strict=True):
                     word["error_probability"] = p
                     if p >= 0.20:
                         word["flags"].append("estimated error risk")
-                item["audit"].update(routing=routes[index], risk=risk)
+                item["audit"]["risk"] = risk
+            if adaptive_mode:
+                item["audit"]["routing"] = routes[index]
             save(checkpoint, item)
         words.extend(item["words"])
         audit.append(item["audit"])

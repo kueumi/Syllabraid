@@ -63,8 +63,10 @@ def anomalies(words: list[dict], raw: np.ndarray) -> None:
             w["flags"].append("check preceding gap")
 
 
-def queue(words: list[dict], segments: list[dict], seconds: float) -> list[dict]:
-    """Expected emitted errors per cue plus an explicit human-review bonus for warnings."""
+def queue(
+    words: list[dict], segments: list[dict], seconds: float, *, warning_bonus: bool | None = None
+) -> list[dict]:
+    """Do not double count uncertainty when fitted probabilities already measure risk."""
     costs = []
     gains = []
     details = []
@@ -72,7 +74,9 @@ def queue(words: list[dict], segments: list[dict], seconds: float) -> list[dict]
         group = words[seg["first"] : seg["last"] + 1]
         flags = sorted({f for w in group for f in w["flags"]})
         expected = sum(w.get("error_probability", 1 - w["confidence"]) for w in group)
-        score = expected + sum(f != "low" for f in flags)
+        calibrated = all("error_probability" in w for w in group)
+        use_flags = (not calibrated) if warning_bonus is None else warning_bonus
+        score = expected + (sum(f != "low" for f in flags) if use_flags else 0)
         cost = max(0.25, seg["end"] - seg["start"])
         costs.append(cost)
         gains.append(score)
@@ -83,7 +87,7 @@ def queue(words: list[dict], segments: list[dict], seconds: float) -> list[dict]
                 "seconds": cost,
                 "flags": flags,
                 "score": score,
-                "calibrated": all("error_probability" in w for w in group),
+                "calibrated": calibrated,
             }
         )
     selected = allocate(costs, gains, seconds)

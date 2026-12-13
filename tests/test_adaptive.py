@@ -245,3 +245,50 @@ def test_recheck_budget_and_recovery(monkeypatch, tmp_path):
     assert result["allocation"]["retries"] == 1
     assert engine.process(raw, options, tmp_path) == result
     assert len(calls) == 5
+
+
+def test_review_warnings_do_not_outweigh_fitted_risk():
+    words = [
+        {"confidence": 0.98, "error_probability": 0.01, "flags": ["glossary", "check timing"]},
+        {"confidence": 0.99, "error_probability": 0.85, "flags": []},
+    ]
+    segs = [{"first": i, "last": i, "start": i, "end": i + 1} for i in range(2)]
+    assert review.queue(words, segs, 1)[0]["index"] == 1
+    assert review.queue(words, segs, 1, warning_bonus=True)[0]["index"] == 0
+
+
+@pytest.mark.parametrize(
+    ("language", "runtime", "fitted"),
+    [
+        ("en", "cpu/int8", True),
+        ("fr", "cpu/int8", False),
+        ("en", "cuda/float16", False),
+        (None, "cpu/int8", False),
+    ],
+)
+def test_fast_risk_scope(tmp_path, monkeypatch, language, runtime, fitted):
+    monkeypatch.setattr(audio, "windows", lambda *_: [(0, 16000), (16000, 32000)])
+    monkeypatch.setattr(
+        models,
+        "decode",
+        lambda *_: Hypothesis(
+            "tiny/1", [Word(" do", 0.1, 0.25, 0.8), Word(" well", 0.75, 0.85, 0.97)], language, runtime
+        ),
+    )
+    out = engine.process(
+        np.zeros(32000, dtype="<i2"), Settings(mode="fast", model="tiny", language=language), tmp_path
+    )
+    assert len(out["words"]) == 3
+    assert all(("error_probability" in w) == fitted for w in out["words"])
+    assert all(("risk" in a) == fitted for a in out["audit"])
+    assert out["allocation"] is None
+
+
+@pytest.mark.skipif(not os.getenv("SYLLABRAID_REAL"), reason="Uses installed local models")
+@pytest.mark.parametrize("name", ["tiny", "parakeet"])
+def test_fast_fitted_review(name):
+    result = transcribe(
+        SAMPLE, Settings(mode="fast", model=name, language="en", device="cpu", threads=1)
+    )
+    assert result["review"] and all(q["calibrated"] for q in result["review"])
+    assert all(len(a["candidates"]) == 1 for a in result["audit"])

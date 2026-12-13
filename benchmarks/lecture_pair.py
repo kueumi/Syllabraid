@@ -7,7 +7,7 @@ import sys
 from dataclasses import asdict, replace
 from pathlib import Path
 
-from syllabraid import Hypothesis, Settings, Word, adaptive, audio, engine, models, review
+from syllabraid import Hypothesis, Settings, Word, adaptive, audio, engine, models, review, routing
 from syllabraid.consensus import finish, mark
 
 from .learn import labels
@@ -28,14 +28,17 @@ def listen(ref: str, words: list[dict], options: Settings, samples):
     h = Hypothesis("adaptive", [Word(w["text"], w["start"], w["end"], w["confidence"]) for w in words])
     yy = labels(ref, h)
     out = {}
-    for name in ("actual", "raw", "estimated", "in order"):
-        if name == "actual":
-            queue = review.queue(words, segments, options.review_seconds)
+    for name in ("warning bonus", "raw", "released", "in order"):
+        if name in ("warning bonus", "released"):
+            queue = review.queue(
+                words,
+                segments,
+                options.review_seconds,
+                warning_bonus=True if name == "warning bonus" else None,
+            )
         else:
             stripped = [
-                {k: v for k, v in w.items() if k != "error_probability" or name == "estimated"}
-                | {"flags": []}
-                for w in words
+                {k: v for k, v in w.items() if k != "error_probability"} | {"flags": []} for w in words
             ]
             if name == "in order":
                 queue = []
@@ -89,19 +92,23 @@ def compare(root: Path, work: Path):
                 if lo <= w.mid * audio.RATE + left < hi
             ]
             final = finish(selected, max(lo, left) / audio.RATE, min(hi, right) / audio.RATE)
-            all_words[model].extend(final)
             if source.exists():
                 data = engine.read(source)["risk"]
-                p = [
-                    v
-                    for w, v in zip(h.words, data["word_error"], strict=True)
-                    if lo <= w.mid * audio.RATE + left < hi
-                ]
-                for w, v in zip(final, p, strict=True):
-                    word = {**w, "error_probability": v, "flags": list(w["flags"])}
-                    if v >= 0.2:
-                        word["flags"].append("estimated error risk")
-                    all_words["adaptive"].append(word)
+            else:
+                x = audio.samples(raw[left:right])
+                data = routing.estimate(h, len(x) / audio.RATE, routing.acoustics(x), routing.profile())
+            p = [
+                v
+                for w, v in zip(h.words, data["word_error"], strict=True)
+                if lo <= w.mid * audio.RATE + left < hi
+            ]
+            for w, v in zip(final, p, strict=True):
+                word = {**w, "error_probability": v, "flags": list(w["flags"])}
+                if v >= 0.2:
+                    word["flags"].append("estimated error risk")
+                all_words[model].append(word)
+                if source.exists():
+                    all_words["adaptive"].append({**word, "flags": list(word["flags"])})
         if i % 10 == 0:
             print(i, len(windows), file=sys.stderr, flush=True)
     if [i for i, _ in picks] != list(range(len(windows))):
@@ -112,7 +119,7 @@ def compare(root: Path, work: Path):
     ]
     return {
         "scores": {n: score(ref, words, options) for n, words in all_words.items()},
-        "review": listen(ref, all_words["adaptive"], options, raw),
+        "review": {n: listen(ref, words, options, raw) for n, words in all_words.items()},
     }
 
 

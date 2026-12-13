@@ -97,8 +97,21 @@ def main():
         page.locator("#cues").get_by_text("Revised by hand").first.wait_for()
         page.set_viewport_size({"width": 390, "height": 844})
         assert page.locator("body").evaluate("(b)=>b.scrollWidth<=window.innerWidth")
+        page.set_viewport_size({"width": 1366, "height": 930})
+        page.click("#new")
+        page.click("#sample")
+        page.click('[data-mode="fast"]')
+        page.select_option("#model", "tiny")
+        page.select_option("#language", "en")
+        if not page.locator("#advancedPanel").is_visible():
+            page.click("#advanced")
+        page.select_option("#device", "cpu")
+        page.click("#start")
+        page.wait_for_selector("#cues .cue", timeout=120000)
+        assert "Single model" in page.inner_text(".routing")
+        assert "estimated error" in page.locator("#w0").get_attribute("title")
         assert not errors, errors
-        print("Passed offline and adaptive GUI checks")
+        print("Passed offline, adaptive and fast GUI checks")
 
 
 if __name__ == "__main__":

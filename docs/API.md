@@ -53,7 +53,7 @@ A `Reconciler` receives `(candidates, terms)` and returns `(selected_words, deci
 |---|---|
 | `duration`, `settings` | Audio seconds and effective options, including private glossary and terminology |
 | `segments[]` | `start`, `end`, `speaker`, `text`, `original`, inclusive `first` and `last` word indices, optional `edited` |
-| `words[]` | Original emitted text, absolute times, raw `confidence`, warning `flags`, optional `speaker` and Adaptive `error_probability` |
+| `words[]` | Original emitted text, absolute times, raw `confidence`, warning `flags`, optional `speaker` and optional fitted `error_probability` |
 | `audit[]` | Window offset and end in file time, language, candidates with **window-relative** times, disputed readings, cloud status, optional routing and risk |
 | `audit[].routing` | Initial and final model, estimated CPU charges, predicted gain and actual decoder wall time. On retry, candidate zero is the retained expert |
 | `audit[].risk` | Estimated probability of at least one window edit, expected edit count and recoverable count estimate. Values precede overlap cropping |
@@ -61,6 +61,8 @@ A `Reconciler` receives `(candidates, terms)` and returns `(selected_words, deci
 | `review[]` | Priority order, zero-based cue `index`, start, estimated listening seconds, flags and a heuristic score. `calibrated` denotes availability of fitted word probabilities |
 | `terminology[]` | Matched canonical term, original wording, whether an alias matched, inclusive word indices and file start time |
 | `turns`, `reserved_usd` | Anonymous speaker spans and amount reserved for cloud verification. Python calls always reserve zero |
+
+Single-model risk estimates are available with `Settings(mode="fast", model="tiny", device="cpu", precision="int8", language="en")` or the equivalent for Parakeet. Leave denoising off. This mode needs only the selected decoder. It records `audit[].risk` without a route. A custom reconciler, another language or an unprofiled runtime disables fitted Fast scores. When fitted probabilities are present, the listening queue ranks their sum per cue second. Raw warning marks remain separate.
 
 In Adaptive, `decoder_seconds` and `decoder_cpu_seconds` sum the wall and process CPU measurements of selected calls, including model loads. Concurrent activity in the same process can contribute. Resumed jobs include measurements from completed chunks. CPU seconds are null when an old cache lacks measurements.
 
