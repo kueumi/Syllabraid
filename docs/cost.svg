@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="500" viewBox="0 0 960 500" role="img" aria-labelledby="title desc" font-family="system-ui, sans-serif">
+<title id="title">What does another CPU minute buy?</title><desc id="desc">1,000 LibriSpeech recordings  ·  Fixed decoder outputs  ·  Lower and farther left is better</desc>
+<rect width="960" height="500" fill="white" rx="14"/>
+<text x="38.0" y="44.0" text-anchor="start" font-size="24" font-weight="700" fill="#172336">What does another CPU minute buy?</text>
+<text x="38.0" y="73.0" text-anchor="start" font-size="15" font-weight="400" fill="#526179">1,000 LibriSpeech recordings  ·  Fixed decoder outputs  ·  Lower and farther left is better</text>
+<text x="74.0" y="105.0" text-anchor="start" font-size="14" font-weight="600" fill="#172336">Word error rate</text>
+<path d="M74.0 411.0 L646.0 411.0" stroke="#e4e9ef" stroke-width="1"/>
+<text x="61.0" y="416.0" text-anchor="end" font-size="14" font-weight="400" fill="#526179">0%</text>
+<path d="M74.0 353.6 L646.0 353.6" stroke="#e4e9ef" stroke-width="1"/>
+<text x="61.0" y="358.6" text-anchor="end" font-size="14" font-weight="400" fill="#526179">5%</text>
+<path d="M74.0 296.2 L646.0 296.2" stroke="#e4e9ef" stroke-width="1"/>
+<text x="61.0" y="301.2" text-anchor="end" font-size="14" font-weight="400" fill="#526179">10%</text>
+<path d="M74.0 238.8 L646.0 238.8" stroke="#e4e9ef" stroke-width="1"/>
+<text x="61.0" y="243.8" text-anchor="end" font-size="14" font-weight="400" fill="#526179">15%</text>
+<path d="M74.0 181.4 L646.0 181.4" stroke="#e4e9ef" stroke-width="1"/>
+<text x="61.0" y="186.4" text-anchor="end" font-size="14" font-weight="400" fill="#526179">20%</text>
+<path d="M74.0 124.0 L646.0 124.0" stroke="#e4e9ef" stroke-width="1"/>
+<text x="61.0" y="129.0" text-anchor="end" font-size="14" font-weight="400" fill="#526179">25%</text>
+<path d="M74.0 124.0 L74.0 411.0" stroke="#e4e9ef" stroke-width="1"/>
+<text x="74.0" y="435.0" text-anchor="middle" font-size="14" font-weight="400" fill="#526179">600</text>
+<path d="M145.5 124.0 L145.5 411.0" stroke="#e4e9ef" stroke-width="1"/>
+<text x="145.5" y="435.0" text-anchor="middle" font-size="14" font-weight="400" fill="#526179">800</text>
+<path d="M217.0 124.0 L217.0 411.0" stroke="#e4e9ef" stroke-width="1"/>
+<text x="217.0" y="435.0" text-anchor="middle" font-size="14" font-weight="400" fill="#526179">1000</text>
+<path d="M288.5 124.0 L288.5 411.0" stroke="#e4e9ef" stroke-width="1"/>
+<text x="288.5" y="435.0" text-anchor="middle" font-size="14" font-weight="400" fill="#526179">1200</text>
+<path d="M360.0 124.0 L360.0 411.0" stroke="#e4e9ef" stroke-width="1"/>
+<text x="360.0" y="435.0" text-anchor="middle" font-size="14" font-weight="400" fill="#526179">1400</text>
+<path d="M431.5 124.0 L431.5 411.0" stroke="#e4e9ef" stroke-width="1"/>
+<text x="431.5" y="435.0" text-anchor="middle" font-size="14" font-weight="400" fill="#526179">1600</text>
+<path d="M503.0 124.0 L503.0 411.0" stroke="#e4e9ef" stroke-width="1"/>
+<text x="503.0" y="435.0" text-anchor="middle" font-size="14" font-weight="400" fill="#526179">1800</text>
+<path d="M574.5 124.0 L574.5 411.0" stroke="#e4e9ef" stroke-width="1"/>
+<text x="574.5" y="435.0" text-anchor="middle" font-size="14" font-weight="400" fill="#526179">2000</text>
+<path d="M646.0 124.0 L646.0 411.0" stroke="#e4e9ef" stroke-width="1"/>
+<text x="646.0" y="435.0" text-anchor="middle" font-size="14" font-weight="400" fill="#526179">2200</text>
+<text x="360.0" y="473.0" text-anchor="middle" font-size="14" font-weight="600" fill="#172336">Decoder CPU seconds per audio hour</text>
+<path d="M126.6 175.4 L166.8 253.2" stroke="#007b65" stroke-width="3"/>
+<path d="M166.8 253.2 L215.2 293.3" stroke="#007b65" stroke-width="3"/>
+<path d="M215.2 293.3 L264.8 313.2" stroke="#007b65" stroke-width="3"/>
+<path d="M264.8 313.2 L317.7 330.7" stroke="#007b65" stroke-width="3"/>
+<circle cx="126.6" cy="175.4" r="6" fill="#007b65" stroke="white" stroke-width="1.8"/>
+<circle cx="166.8" cy="253.2" r="6" fill="#007b65" stroke="white" stroke-width="1.8"/>
+<circle cx="215.2" cy="293.3" r="6" fill="#007b65" stroke="white" stroke-width="1.8"/>
+<circle cx="264.8" cy="313.2" r="7" fill="#007b65" stroke="white" stroke-width="1.8"/>
+<circle cx="317.7" cy="330.7" r="6" fill="#5947cc" stroke="white" stroke-width="1.8"/>
+<circle cx="139.6" cy="163.9" r="6" fill="#5947cc" stroke="white" stroke-width="1.8"/>
+<circle cx="597.7" cy="320.1" r="6" fill="#ae4a1c" stroke="white" stroke-width="1.8"/>
+<circle cx="517.0" cy="316.9" r="6" fill="#ae4a1c" stroke="white" stroke-width="1.8"/>
+<circle cx="212.5" cy="280.0" r="6" fill="#ae4a1c" stroke="white" stroke-width="1.8"/>
+<circle cx="238.9" cy="264.6" r="6" fill="#ae4a1c" stroke="white" stroke-width="1.8"/>
+<text x="697.0" y="115.0" text-anchor="start" font-size="13" font-weight="600" fill="#172336">Policy</text>
+<text x="924.0" y="115.0" text-anchor="end" font-size="13" font-weight="600" fill="#172336">WER</text>
+<circle cx="702.0" cy="140.0" r="6" fill="#5947cc" stroke="white" stroke-width="1.8"/>
+<text x="718.0" y="145.0" text-anchor="start" font-size="14" font-weight="400" fill="#172336">Tiny</text>
+<text x="924.0" y="145.0" text-anchor="end" font-size="14" font-weight="600" fill="#5947cc">21.52%</text>
+<circle cx="702.0" cy="170.0" r="6" fill="#007b65" stroke="white" stroke-width="1.8"/>
+<text x="718.0" y="175.0" text-anchor="start" font-size="14" font-weight="400" fill="#172336">Minimum</text>
+<text x="924.0" y="175.0" text-anchor="end" font-size="14" font-weight="600" fill="#007b65">20.53%</text>
+<circle cx="702.0" cy="200.0" r="6" fill="#007b65" stroke="white" stroke-width="1.8"/>
+<text x="718.0" y="205.0" text-anchor="start" font-size="14" font-weight="400" fill="#172336">Direct 25</text>
+<text x="924.0" y="205.0" text-anchor="end" font-size="14" font-weight="600" fill="#007b65">13.75%</text>
+<circle cx="702.0" cy="230.0" r="6" fill="#007b65" stroke="white" stroke-width="1.8"/>
+<text x="718.0" y="235.0" text-anchor="start" font-size="14" font-weight="400" fill="#172336">Direct 50</text>
+<text x="924.0" y="235.0" text-anchor="end" font-size="14" font-weight="600" fill="#007b65">10.26%</text>
+<circle cx="702.0" cy="260.0" r="6" fill="#007b65" stroke="white" stroke-width="1.8"/>
+<text x="718.0" y="265.0" text-anchor="start" font-size="14" font-weight="600" fill="#172336">Direct 75</text>
+<text x="924.0" y="265.0" text-anchor="end" font-size="14" font-weight="600" fill="#007b65">8.52%</text>
+<circle cx="702.0" cy="290.0" r="6" fill="#5947cc" stroke="white" stroke-width="1.8"/>
+<text x="718.0" y="295.0" text-anchor="start" font-size="14" font-weight="400" fill="#172336">Parakeet</text>
+<text x="924.0" y="295.0" text-anchor="end" font-size="14" font-weight="600" fill="#5947cc">7.00%</text>
+<circle cx="702.0" cy="320.0" r="6" fill="#ae4a1c" stroke="white" stroke-width="1.8"/>
+<text x="718.0" y="325.0" text-anchor="start" font-size="14" font-weight="400" fill="#172336">Duration 50</text>
+<text x="924.0" y="325.0" text-anchor="end" font-size="14" font-weight="600" fill="#ae4a1c">11.41%</text>
+<circle cx="702.0" cy="350.0" r="6" fill="#ae4a1c" stroke="white" stroke-width="1.8"/>
+<text x="718.0" y="355.0" text-anchor="start" font-size="14" font-weight="400" fill="#172336">Reserve all</text>
+<text x="924.0" y="355.0" text-anchor="end" font-size="14" font-weight="600" fill="#ae4a1c">12.75%</text>
+<circle cx="702.0" cy="380.0" r="6" fill="#ae4a1c" stroke="white" stroke-width="1.8"/>
+<text x="718.0" y="385.0" text-anchor="start" font-size="14" font-weight="400" fill="#172336">Legacy trigger</text>
+<text x="924.0" y="385.0" text-anchor="end" font-size="14" font-weight="600" fill="#ae4a1c">8.20%</text>
+<circle cx="702.0" cy="410.0" r="6" fill="#ae4a1c" stroke="white" stroke-width="1.8"/>
+<text x="718.0" y="415.0" text-anchor="start" font-size="14" font-weight="400" fill="#172336">Always pair</text>
+<text x="924.0" y="415.0" text-anchor="end" font-size="14" font-weight="600" fill="#ae4a1c">7.92%</text>
+</svg>

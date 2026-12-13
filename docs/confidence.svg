@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="500" viewBox="0 0 960 500" role="img" aria-labelledby="title desc" font-family="system-ui, sans-serif">
+<title id="title">Can the risk scores be trusted?</title><desc id="desc">Expected calibration error  ·  Ten equal-width bins on the frozen English test set  ·  Lower is better</desc>
+<rect width="960" height="500" fill="white" rx="14"/>
+<text x="38.0" y="44.0" text-anchor="start" font-size="24" font-weight="700" fill="#172336">Can the risk scores be trusted?</text>
+<text x="38.0" y="73.0" text-anchor="start" font-size="15" font-weight="400" fill="#526179">Expected calibration error  ·  Ten equal-width bins on the frozen English test set  ·  Lower is better</text>
+<circle cx="53.0" cy="108.0" r="6" fill="#8291aa" stroke="white" stroke-width="1.8"/>
+<text x="68.0" y="113.0" text-anchor="start" font-size="14" font-weight="600" fill="#172336">Raw uncertainty</text>
+<circle cx="283.0" cy="108.0" r="6" fill="#007b65" stroke="white" stroke-width="1.8"/>
+<text x="298.0" y="113.0" text-anchor="start" font-size="14" font-weight="600" fill="#172336">Calibrated estimate</text>
+<text x="38.0" y="162.0" text-anchor="start" font-size="18" font-weight="600" fill="#172336">Emitted word</text>
+<text x="38.0" y="195.0" text-anchor="start" font-size="14" font-weight="600" fill="#172336">Tiny</text>
+<rect x="38" y="205" height="14" width="348.0" rx="3" fill="#007b65"/>
+<text x="394.0" y="217.0" text-anchor="start" font-size="13" font-weight="600" fill="#172336">6.70%</text>
+<rect x="38" y="227" height="14" width="69.2" rx="3" fill="#8291aa"/>
+<text x="115.2" y="239.0" text-anchor="start" font-size="13" font-weight="600" fill="#172336">1.33%</text>
+<text x="38.0" y="290.0" text-anchor="start" font-size="14" font-weight="600" fill="#172336">Parakeet</text>
+<rect x="38" y="300" height="14" width="25.1" rx="3" fill="#007b65"/>
+<text x="71.1" y="312.0" text-anchor="start" font-size="13" font-weight="600" fill="#172336">0.48%</text>
+<rect x="38" y="322" height="14" width="66.7" rx="3" fill="#8291aa"/>
+<text x="112.7" y="334.0" text-anchor="start" font-size="13" font-weight="600" fill="#172336">1.28%</text>
+<text x="38.0" y="385.0" text-anchor="start" font-size="14" font-weight="600" fill="#172336">Direct 75</text>
+<rect x="38" y="395" height="14" width="68.0" rx="3" fill="#007b65"/>
+<text x="114.0" y="407.0" text-anchor="start" font-size="13" font-weight="600" fill="#172336">1.31%</text>
+<rect x="38" y="417" height="14" width="67.6" rx="3" fill="#8291aa"/>
+<text x="113.6" y="429.0" text-anchor="start" font-size="13" font-weight="600" fill="#172336">1.30%</text>
+<text x="497.0" y="162.0" text-anchor="start" font-size="18" font-weight="600" fill="#172336">Decoded window</text>
+<text x="497.0" y="195.0" text-anchor="start" font-size="14" font-weight="600" fill="#172336">Tiny</text>
+<rect x="497" y="205" height="14" width="102.1" rx="3" fill="#007b65"/>
+<text x="607.1" y="217.0" text-anchor="start" font-size="13" font-weight="600" fill="#172336">3.25%</text>
+<rect x="497" y="227" height="14" width="348.0" rx="3" fill="#8291aa"/>
+<text x="853.0" y="239.0" text-anchor="start" font-size="13" font-weight="600" fill="#172336">11.06%</text>
+<text x="497.0" y="290.0" text-anchor="start" font-size="14" font-weight="600" fill="#172336">Parakeet</text>
+<rect x="497" y="300" height="14" width="158.3" rx="3" fill="#007b65"/>
+<text x="663.3" y="312.0" text-anchor="start" font-size="13" font-weight="600" fill="#172336">5.03%</text>
+<rect x="497" y="322" height="14" width="216.1" rx="3" fill="#8291aa"/>
+<text x="721.1" y="334.0" text-anchor="start" font-size="13" font-weight="600" fill="#172336">6.87%</text>
+<text x="497.0" y="385.0" text-anchor="start" font-size="14" font-weight="600" fill="#172336">Direct 75</text>
+<rect x="497" y="395" height="14" width="147.4" rx="3" fill="#007b65"/>
+<text x="652.4" y="407.0" text-anchor="start" font-size="13" font-weight="600" fill="#172336">4.69%</text>
+<rect x="497" y="417" height="14" width="211.4" rx="3" fill="#8291aa"/>
+<text x="716.4" y="429.0" text-anchor="start" font-size="13" font-weight="600" fill="#172336">6.72%</text>
+<text x="38.0" y="481.0" text-anchor="start" font-size="13" font-weight="400" fill="#526179">Independent scales per panel. These measurements do not establish calibration on meetings or lectures.</text>
+</svg>

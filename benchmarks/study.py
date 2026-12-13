@@ -251,6 +251,7 @@ def analyze(test, cal, turbo, ami, calls, languages):
         ("route50", "parakeet"),
         ("always_pair", "parakeet"),
         ("old_gate", "parakeet"),
+        ("route0", "tiny"),
     ]:
         intervals[f"{NAMES[a]} − {NAMES[b]}"] = paired(runs[a], runs[b], bootstrap)
     values = {k: calibration(v) for k, v in datasets.items()}
@@ -344,7 +345,7 @@ def analyze(test, cal, turbo, ami, calls, languages):
     sections.extend(
         [
             "## Listening simulation",
-            "Spend at most 10% of test audio duration. Each clip is a single indivisible listening item. A uniform random sample of clips would cover about 10% of edits in expectation at 10% expected time. Oracle uses the true edit count for greedy allocation and is unavailable in production. These are opportunities to find errors, not observed human corrections. Editor cue boundaries and flag bonuses differ.",
+            "Spend at most 10% of test audio duration. Each clip is a single indivisible listening item. A uniform random sample of clips would cover about 10% of edits in expectation at 10% expected time. Oracle uses the true edit count for greedy allocation and is unavailable in production. These are opportunities to find errors, not observed human corrections. The editor ranks shorter cues and keeps separate warning marks.",
             table(
                 ["Model", "Ranking", "Clips", "Audio s", "All edit recall", "Emitted error recall"],
                 [

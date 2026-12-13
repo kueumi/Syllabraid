@@ -91,3 +91,18 @@ def test_download_verification_and_layout(tmp_path):
     extract_libri(archive)
     assert (tmp_path / "LibriSpeech/dev-clean/1/2/1-2-0000.flac").read_bytes() == b"test"
     assert not (tmp_path / "LibriSpeech/README").exists()
+
+
+def test_frozen_study_integrity():
+    test = study.read("panel")
+    cal = study.read("cal")
+    assert len(test) == 1000 and len(cal) == 160
+    for key in ("id", "speaker"):
+        assert not {r[key] for r in test} & {r[key] for r in cal}
+    assert len({r["speaker"] for r in test}) == 73
+    assert sum(r["nw"] for r in test) == 19365
+    assert all("text" not in r and "audio" not in r for r in test)
+    runs = study.schedules(test)
+    assert sum(r["we"] for r in runs["route75"]) == 1649
+    assert sum(r["we"] for r in runs["parakeet"]) == 1355
+    assert study.budget(test, "route75")[1:] == (906, 0)
