@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Syllabraid · Local transcription</title>
+    <link rel="icon" href="logo.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <div id="shade"></div>
+    <aside>
+      <div class="brand">
+        <img src="logo.svg" alt="" />Syllabraid<button
+          id="closeNav"
+          aria-label="Close sidebar"
+        >
+          <i data-icon="x"></i>
+        </button>
+      </div>
+      <button id="new" class="primary">
+        <i data-icon="plus"></i>New transcript
+      </button>
+      <div class="libraryHead">
+        Library<button
+          id="find"
+          title="Search library"
+          aria-label="Search library"
+        >
+          <i data-icon="search"></i>
+        </button>
+      </div>
+      <input
+        id="filter"
+        type="search"
+        placeholder="Search recordings"
+        aria-label="Search recordings"
+        hidden
+      />
+      <div id="library"></div>
+      <div class="foot">
+        <button id="models">
+          <i data-icon="hard-drive"></i>Model manager<span
+            id="installed"
+          ></span>
+        </button>
+        <button id="help">
+          <i data-icon="circle-help"></i>Help &amp; privacy
+        </button>
+      </div>
+    </aside>
+    <div class="page">
+      <header>
+        <button id="toggle" title="Toggle sidebar" aria-label="Toggle sidebar">
+          <i data-icon="panel-left"></i>
+        </button>
+        <span class="crumb">Workspace</span><span class="crumb">/</span
+        ><b id="title">New transcript</b>
+        <div class="system" title="System utilization">
+          <span><i data-icon="cpu"></i><span id="cpu">CPU</span></span
+          ><span><i data-icon="memory-stick"></i><span id="ram">RAM</span></span
+          ><span id="gpu" hidden></span>
+        </div>
+        <button id="theme" aria-label="Toggle theme" title="Toggle theme">
+          <i data-icon="moon"></i>
+        </button>
+      </header>
+      <main>
+        <section id="create">
+          <div class="intro">
+            <h1>New transcript</h1>
+            <span id="privacy"
+              ><i data-icon="shield-check"></i>Local processing</span
+            >
+          </div>
+          <div id="drop">
+            <input
+              id="pick"
+              type="file"
+              multiple
+              hidden
+              accept="audio/*,video/*,.m4a,.webm,.flac,.mkv,.ogg"
+            />
+            <button id="browse">
+              <span class="upload"><i data-icon="upload"></i></span>
+              <strong>Drop audio or video here</strong>
+              <small>or <em>browse files</em> on your device</small>
+            </button>
+            <span class="formats">MP3, WAV, MP4, M4A, FLAC, WebM and more</span>
+          </div>
+          <div id="selected"></div>
+          <div class="sampleRow">
+            <button id="sample">
+              <i data-icon="circle-play"></i>Try a sample recording</button
+            ><span>LibriSpeech · 6 sec</span>
+          </div>
+          <div class="rowtitle"><h2>Transcription mode</h2></div>
+          <div id="modes" role="group" aria-label="Transcription mode"></div>
+          <div class="rowtitle">
+            <h2>Transcript settings</h2>
+            <button id="advanced">
+              <i data-icon="sliders-horizontal"></i>Advanced
+            </button>
+          </div>
+          <div class="fields">
+            <label>Primary model<select id="model"></select></label>
+            <label
+              >Language<select id="language">
+                <option value="">Auto-detect</option>
+                <option value="en">English</option>
+              </select></label
+            >
+            <label
+              >Transcript style<select id="style">
+                <option value="verbatim">Verbatim</option>
+                <option value="clean">Cleaned · remove fillers</option>
+              </select></label
+            >
+          </div>
+          <div id="advancedPanel" hidden>
+            <div class="fields">
+              <label>Second model<select id="second"></select></label>
+              <label
+                >Compute device<select id="device">
+                  <option value="auto">Auto · prefer GPU</option>
+                  <option value="cpu">CPU</option>
+                  <option value="cuda">NVIDIA CUDA</option>
+                </select></label
+              >
+              <label
+                >Whisper precision<select id="precision">
+                  <option value="auto">Automatic</option>
+                  <option>int8</option>
+                  <option>float16</option>
+                  <option>int8_float16</option>
+                  <option>float32</option>
+                </select></label
+              >
+              <label
+                >CPU threads<input
+                  type="number"
+                  id="threads"
+                  min="1"
+                  max="128"
+                  value="4"
+              /></label>
+              <label
+                >Confidence threshold<input
+                  type="number"
+                  id="threshold"
+                  min="0"
+                  max="1"
+                  value="0.78"
+                  step="0.01"
+              /></label>
+              <label
+                >Speaker labels<select id="speakers">
+                  <option value="0">Off</option>
+                  <option value="-1">Estimate count</option>
+                </select></label
+              >
+            </div>
+            <label
+              >Terminology<input
+                id="terms"
+                placeholder="Names and technical terms, separated by commas"
+                maxlength="500"
+            /></label>
+            <label class="check"
+              ><input type="checkbox" id="denoise" /> Reduce steady background
+              noise</label
+            >
+            <small
+              >Parakeet uses CPU int8 with automatic language recognition.
+              Speaker labels require the speaker model.</small
+            >
+          </div>
+          <div id="hybrid" hidden>
+            <h3>OpenAI · GPT-6.3 Astra</h3>
+            <p id="key"></p>
+            <label
+              >Maximum USD per file<input
+                id="budget"
+                type="number"
+                min="0"
+                max="1000"
+                step=".01"
+                value=".25"
+            /></label>
+            <p id="estimate"></p>
+            <label class="check"
+              ><input id="consent" type="checkbox" />I consent to sending
+              disputed audio clips, candidate text, confidence, surrounding
+              context and terminology to OpenAI using my paid account for this
+              batch.</label
+            >
+          </div>
+          <div class="actions">
+            <span id="hint"></span
+            ><button class="primary" id="start">
+              Transcribe<i data-icon="arrow-right"></i>
+            </button>
+          </div>
+        </section>
+        <section id="review" hidden></section>
+      </main>
+    </div>
+    <dialog id="dialog">
+      <div class="intro">
+        <h2 id="dialogTitle"></h2>
+        <button id="closeDialog" aria-label="Close">
+          <i data-icon="x"></i>
+        </button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+    <div role="status" id="toast" hidden></div>
+  </body>
+</html>

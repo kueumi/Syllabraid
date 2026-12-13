@@ -1,0 +1,35 @@
+# Licensing and attribution
+
+Syllabraid's original code and documentation use Apache-2.0. Both MIT and Apache-2.0 permit modification, redistribution, and commercial use subject to their terms. Apache-2.0 adds explicit contributor patent terms, attribution provisions, and change notices. Those are useful for a project inviting new ASR adapters. It does not relicense any dependencies, weights, recordings, or datasets.
+
+## Assets shipped in the package
+
+* [Inter](https://rsms.me/inter/) Latin variable font, © The Inter Project Authors, via Fontsource. SIL Open Font License 1.1 in [Inter-LICENSE.txt](syllabraid/web/Inter-LICENSE.txt).
+* Selected SVG paths from [Lucide](https://lucide.dev/) packaged into a sprite, including derivatives of Feather. ISC and MIT notices in [Lucide-LICENSE.txt](syllabraid/web/Lucide-LICENSE.txt).
+* [LibriSpeech ASR corpus](https://www.openslr.org/12), © 2014 Vassil Panayotov. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The unmodified demo FLAC is dev-clean 1272-128104-0000. Screenshots include its derived transcription. The calibration lookup is derived from development-set decoder statistics. No other dataset audio or model weights are bundled.
+
+## Downloads initiated by the user
+
+Exact Hugging Face repository IDs, revisions and file lists are in [models.json](syllabraid/models.json). Review the license at that revision. Keep applicable notices if redistributing any weights.
+
+| Download | Origin and terms |
+|---|---|
+| Whisper Tiny, Base, Base English, Small, Medium, Large v3 | [OpenAI Whisper](https://github.com/openai/whisper) and [SYSTRAN](https://huggingface.co/Systran) CTranslate2 conversions, MIT per model cards |
+| Large v3 Turbo | [Dropbox Dash conversion](https://huggingface.co/dropbox-dash/faster-whisper-large-v3-turbo), MIT per model card |
+| Parakeet TDT 0.6B v3 | [NVIDIA](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3), [int8 ONNX conversion by istupakov](https://huggingface.co/istupakov/parakeet-tdt-0.6b-v3-onnx), CC BY 4.0. The application uses the converted weights unchanged |
+| Speaker embeddings | [3D-Speaker](https://github.com/modelscope/3D-Speaker) ERes2Net, 3dspeaker_speech_eres2net_base_sv_zh-cn_3dspeaker_16k.onnx via [sherpa-onnx releases](https://github.com/k2-fsa/sherpa-onnx/releases/tag/speaker-recongition-models). Source project Apache-2.0. Standalone weight redistribution rights have not been independently verified. Review with the authors before redistribution. SHA-256 checked by the installer |
+| Bootstrap | [Astral uv](https://github.com/astral-sh/uv) under Apache-2.0 or MIT, downloads a Python interpreter if needed. See [Python license](https://docs.python.org/3/license.html) and the notices of the specific Python distribution |
+
+## Dependencies and services
+
+The [lockfile](uv.lock) pins package distributions and hashes. This is a summary of principal dependencies. Before bundling native libraries, review the licenses and notices in the actual wheels.
+
+* Faster-Whisper and CTranslate2 (MIT), Silero VAD bundled by Faster-Whisper (MIT), ONNX Runtime (MIT), onnx-asr (MIT), sherpa-onnx (Apache-2.0).
+* PyAV (BSD-3-Clause). Its wheels link FFmpeg components. Exact LGPL/GPL and codec obligations depend on the binary build. Consult [FFmpeg legal guidance](https://ffmpeg.org/legal.html) before packaging binaries. No FFmpeg binary is in the source archive.
+* NumPy and SciPy (BSD and included component notices), RapidFuzz (MIT), psutil (BSD-3-Clause), Hugging Face Hub and Tokenizers (Apache-2.0), filelock (MIT at the locked version).
+* FastAPI and Pydantic (MIT), Starlette and Uvicorn (BSD-3-Clause), HTTPX (BSD-3-Clause), python-multipart (Apache-2.0). CUDA, NVIDIA drivers and any cuDNN installation are separately licensed.
+* OpenAI is an optional external service subject to its own [terms](https://openai.com/policies/services-agreement/) and [data policies](https://developers.openai.com/api/docs/guides/your-data).
+
+## Evaluation data
+
+In addition to LibriSpeech, evaluation uses Google's [FLEURS](https://huggingface.co/datasets/google/fleurs) (Conneau et al., 2022, CC BY 4.0), [LibriSpeech alignments](https://huggingface.co/datasets/gilkeyio/librispeech-alignments) (gilkeyio, CC BY 4.0) and [Earnings-22](https://huggingface.co/datasets/distil-whisper/earnings22) (Del Rio et al., 2022, via Distil-Whisper). Review the original dataset terms for each use. Evaluation artifacts contain numeric summaries and identifiers. Synthetic noisy and concatenated clips are generated locally only.

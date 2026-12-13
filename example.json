@@ -1,0 +1,13 @@
+{
+  "model": "base.en",
+  "second": "parakeet",
+  "mode": "offline",
+  "device": "auto",
+  "language": "en",
+  "threads": 4,
+  "threshold": 0.78,
+  "clean": false,
+  "denoise": false,
+  "speakers": 0,
+  "terms": ""
+}

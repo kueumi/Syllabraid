@@ -1,0 +1,109 @@
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+PARAKEET_LANGUAGES = {
+    "en",
+    "es",
+    "fr",
+    "de",
+    "bg",
+    "hr",
+    "cs",
+    "da",
+    "nl",
+    "et",
+    "fi",
+    "el",
+    "hu",
+    "it",
+    "lv",
+    "lt",
+    "mt",
+    "pl",
+    "pt",
+    "ro",
+    "sk",
+    "sl",
+    "sv",
+    "ru",
+    "uk",
+}
+
+
+def home() -> Path:
+    return Path(os.environ.get("SYLLABRAID_HOME", Path.home() / ".syllabraid")).expanduser()
+
+
+class Settings(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+    mode: Literal["fast", "accurate", "offline", "hybrid"] = "accurate"
+    model: str = "base"
+    second: str | None = None
+    language: str | None = Field(default=None, pattern="^[a-z]{2,3}$")
+    device: Literal["auto", "cpu", "cuda"] = "auto"
+    threads: int = Field(default=min(4, os.cpu_count() or 1), ge=1, le=128)
+    precision: Literal["auto", "int8", "float16", "int8_float16", "float32"] = "auto"
+    threshold: float = Field(default=0.78, ge=0, le=1)
+    terms: str = Field(default="", max_length=500)
+    speakers: int = Field(default=0, ge=-1, le=20)
+    denoise: bool = False
+    clean: bool = False
+    budget: float = Field(default=0, ge=0, le=1000)
+    consent: bool = False
+
+    @model_validator(mode="after")
+    def valid(self) -> Settings:
+        from .models import ASR
+
+        if self.model not in ASR or self.second and self.second not in ASR:
+            raise ValueError("Unknown ASR model")
+        if self.second == self.model:
+            raise ValueError("Choose two distinct models or leave the second empty")
+        if self.model == "parakeet" and self.mode != "fast" and not self.second:
+            raise ValueError("Choose a Whisper cross-check for Parakeet or use Fast")
+        if self.language not in (None, "en") and "base.en" in (self.model, self.second):
+            raise ValueError("base.en is English only")
+        if (
+            self.language
+            and self.language not in PARAKEET_LANGUAGES
+            and "parakeet" in (self.model, self.second)
+        ):
+            raise ValueError(
+                "Parakeet v3 does not cover that language. Choose a multilingual Whisper model."
+            )
+        if self.mode == "hybrid" and (not self.consent or self.budget <= 0):
+            raise ValueError("Hybrid requires consent and a positive per-file budget")
+        if self.mode != "hybrid" and self.consent:
+            raise ValueError("Upload consent only applies to Hybrid")
+        return self
+
+
+@dataclass
+class Word:
+    text: str
+    start: float
+    end: float
+    confidence: float
+    flags: list[str] = field(default_factory=list)
+
+    @property
+    def mid(self) -> float:
+        return (self.start + self.end) / 2
+
+
+@dataclass
+class Hypothesis:
+    source: str
+    words: list[Word]
+    language: str | None = None
+    runtime: str | None = None
+
+
+def render(words: list[Word]) -> str:
+    return "".join(w.text for w in words).strip()

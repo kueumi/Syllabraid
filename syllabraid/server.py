@@ -1,0 +1,238 @@
+"""Local-only browser UI with a serial worker and same-origin write barrier."""
+
+from __future__ import annotations
+
+import logging
+import os
+import shutil
+import subprocess
+import threading
+from concurrent.futures import ThreadPoolExecutor
+from importlib.util import find_spec
+from pathlib import Path
+from typing import Annotated
+from urllib.parse import urlsplit
+
+import psutil
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.staticfiles import StaticFiles
+from filelock import FileLock, Timeout
+from pydantic import BaseModel, Field, ValidationError
+
+from . import jobs, models
+from .config import Settings
+from .engine import read, save
+from .exports import FORMATS, export
+
+app = FastAPI(openapi_url=None, docs_url=None, redoc_url=None)
+queue = ThreadPoolExecutor(max_workers=1)
+active: set[str] = set()
+downloads: dict[str, str] = {}
+lock = threading.Lock()
+web = Path(__file__).parent / "web"
+
+
+@app.middleware("http")
+async def guard(request: Request, call_next):
+    host = request.headers.get("host", "")
+    if host.split(":")[0] not in ("localhost", "127.0.0.1"):
+        return Response(status_code=403)
+    if request.method not in ("GET", "HEAD") and (
+        request.headers.get("x-syllabraid") != "1"
+        or urlsplit(request.headers.get("origin", "http://" + host)).netloc != host
+    ):
+        return Response(status_code=403)
+    response = await call_next(request)
+    response.headers.update(
+        {
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff",
+            "Cross-Origin-Resource-Policy": "same-origin",
+            "Referrer-Policy": "no-referrer",
+            "Content-Security-Policy": "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'",
+        }
+    )
+    return response
+
+
+@app.exception_handler(ValueError)
+@app.exception_handler(FileNotFoundError)
+async def missing(request, exc):
+    return JSONResponse({"detail": "File not found"}, 404)
+
+
+def submit(uid: str, resume: bool = False) -> None:
+    def work():
+        try:
+            jobs.run(uid)
+        except (jobs.Cancelled, Timeout):
+            pass
+        except Exception:  # noqa: BLE001 - keep the worker alive
+            logging.getLogger(__name__).error("worker_failed id=%s", uid)
+        finally:
+            with lock:
+                active.discard(uid)
+
+    with lock:
+        if uid in active:
+            raise HTTPException(409, "Already queued")
+        if resume:
+            try:
+                jobs.resume(uid)
+            except (Timeout, ValueError):
+                raise HTTPException(409, "Job busy or finished")
+        active.add(uid)
+        queue.submit(work)
+
+
+def gpu_stats() -> str | None:
+    binary = shutil.which("nvidia-smi")
+    if not binary:
+        return None
+    try:
+        out = subprocess.check_output(
+            [
+                binary,
+                "--query-gpu=name,utilization.gpu,memory.used,memory.total",
+                "--format=csv,noheader,nounits",
+            ],
+            timeout=2,
+            text=True,
+            stderr=subprocess.DEVNULL,
+        )
+        name, busy, used, total = out.splitlines()[0].split(", ")
+        return f"{name} · {busy}% · {used}/{total} MiB"
+    except (IndexError, ValueError, OSError, subprocess.SubprocessError):
+        return None
+
+
+@app.get("/api/status")
+def status():
+    states = jobs.all_jobs()
+    for item in states:
+        item["settings"] = {"mode": item["settings"]["mode"]}
+    with lock:
+        for item in states:
+            if item["status"] == "queued" and item["id"] not in active:
+                item.update(status="interrupted", stage="Interrupted")
+        installs = downloads.copy()
+    return {
+        "jobs": states,
+        "models": {n: models.installed(n) for n in [*models.ASR, "speakers"]},
+        "downloads": installs,
+        "cpu": psutil.cpu_percent(),
+        "ram": psutil.virtual_memory().percent,
+        "gpu": gpu_stats(),
+        "key": bool(os.environ.get("OPENAI_API_KEY")),
+        "formats": FORMATS,
+        "parakeet": bool(find_spec("onnx_asr")),
+        "speakers": bool(find_spec("sherpa_onnx")),
+    }
+
+
+@app.post("/api/models/{name}")
+def download(name: str):
+    if name not in (*models.ASR, "speakers"):
+        raise HTTPException(404)
+
+    def work():
+        try:
+            models.install(name)
+            with lock:
+                downloads.pop(name, None)
+        except Exception as exc:  # noqa: BLE001 - report installer failures
+            logging.getLogger(__name__).error(
+                "install_failed model=%s error=%s", name, type(exc).__name__
+            )
+            with lock:
+                downloads[name] = "failed"
+
+    with lock:
+        if downloads.get(name) != "installing":
+            downloads[name] = "installing"
+            queue.submit(work)
+    return {"queued": True}
+
+
+@app.post("/api/jobs")
+def create(file: Annotated[UploadFile, File()], settings: Annotated[str, Form()]):
+    try:
+        s = Settings.model_validate_json(settings)
+        uid = jobs.create(file.filename or "Recording", file.file, s)
+    except ValidationError as e:
+        raise HTTPException(422, e.errors()[0]["msg"])
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    submit(uid)
+    return {"id": uid}
+
+
+@app.post("/api/jobs/{uid}/cancel")
+def cancel(uid: str):
+    (jobs.path(uid) / "cancel").touch()
+    return {"ok": True}
+
+
+@app.post("/api/jobs/{uid}/resume")
+def resume(uid: str):
+    submit(uid, True)
+    return {"ok": True}
+
+
+@app.delete("/api/jobs/{uid}")
+def remove(uid: str):
+    p = jobs.path(uid)
+    with lock:
+        if uid in active:
+            raise HTTPException(409, "Cancel and wait first")
+        try:
+            with jobs.job_lock(p):
+                trash = p.with_name("deleting-" + uid)
+                p.rename(trash)
+        except Timeout:
+            raise HTTPException(409, "Job busy")
+        shutil.rmtree(trash)
+    return {"ok": True}
+
+
+@app.get("/api/jobs/{uid}/audio")
+def audio(uid: str):
+    return FileResponse(jobs.path(uid) / "audio.wav", media_type="audio/wav")
+
+
+@app.get("/api/jobs/{uid}/result")
+def result(uid: str):
+    return read(jobs.path(uid) / "result.json")
+
+
+class Edit(BaseModel):
+    index: int = Field(ge=0)
+    text: str = Field(max_length=10000)
+
+
+@app.patch("/api/jobs/{uid}")
+def edit(uid: str, changes: list[Edit]):
+    p = jobs.path(uid)
+    with FileLock(p / "edit.lock"):
+        doc = result(uid)
+        for change in changes:
+            if change.index >= len(doc["segments"]):
+                raise HTTPException(422, "Invalid cue")
+            doc["segments"][change.index].update(text=change.text, edited=True)
+        save(p / "result.json", doc)
+    return {"ok": True}
+
+
+@app.get("/api/jobs/{uid}/export/{fmt}")
+def output(uid: str, fmt: str):
+    if fmt not in FORMATS:
+        raise HTTPException(404)
+    return Response(
+        export(result(uid), fmt),
+        media_type="application/octet-stream",
+        headers={"Content-Disposition": f'attachment; filename="transcript.{fmt}"'},
+    )
+
+
+app.mount("/", StaticFiles(directory=web, html=True))

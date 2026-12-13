@@ -1,0 +1,605 @@
+"use strict";
+const $ = (id) => document.getElementById(id);
+const esc = (s) =>
+  String(s ?? "").replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        c
+      ],
+  );
+const icon = (n) =>
+  `<svg aria-hidden="true"><use href="icons.svg#${n}"></use></svg>`;
+document
+  .querySelectorAll("[data-icon]")
+  .forEach((e) => (e.outerHTML = icon(e.dataset.icon)));
+const clock = (t) =>
+  [Math.floor(t / 3600), Math.floor(t / 60) % 60, Math.floor(t) % 60]
+    .map((n) => String(n).padStart(2, "0"))
+    .join(":");
+const modes = {
+  fast: ["zap", "Fast", "A single quick pass for everyday recordings."],
+  accurate: ["focus", "Accurate", "Recheck low-confidence speech locally."],
+  offline: [
+    "layers-3",
+    "Maximum Offline",
+    "Compare two local passes throughout.",
+  ],
+  hybrid: [
+    "cloud-check",
+    "Maximum Hybrid",
+    "Verify disputes with paid AI on request.",
+  ],
+};
+const names = {
+  tiny: "Whisper Tiny",
+  base: "Whisper Base",
+  "base.en": "Whisper Base · EN",
+  small: "Whisper Small",
+  medium: "Whisper Medium",
+  turbo: "Whisper Turbo",
+  "large-v3": "Whisper Large v3",
+  parakeet: "Parakeet TDT v3",
+  speakers: "3D-Speaker",
+};
+const sizes = {
+  tiny: "77 MB",
+  base: "148 MB",
+  "base.en": "148 MB",
+  small: "490 MB",
+  medium: "1.5 GB",
+  turbo: "1.6 GB",
+  "large-v3": "3.1 GB",
+  parakeet: "670 MB",
+  speakers: "40 MB",
+};
+let mode = "accurate",
+  data = null,
+  files = [],
+  selected = null,
+  loaded = null,
+  timer,
+  modal = "",
+  busy = false,
+  dirty = false;
+async function api(path, opt = {}) {
+  const res = await fetch("/api/" + path, {
+    ...opt,
+    headers: { "X-Syllabraid": "1", ...opt.headers },
+  });
+  if (!res.ok) {
+    const e = await res.json().catch(() => null);
+    throw Error(
+      typeof e?.detail === "string"
+        ? e.detail
+        : "Request failed. Check the app console.",
+    );
+  }
+  return res.json();
+}
+function toast(text) {
+  $("toast").textContent = text;
+  $("toast").hidden = false;
+  clearTimeout(timer);
+  timer = setTimeout(() => ($("toast").hidden = true), 5500);
+}
+window.addEventListener("unhandledrejection", (e) => toast(e.reason.message));
+window.addEventListener("beforeunload", (e) => {
+  if (dirty) {
+    e.preventDefault();
+    e.returnValue = true;
+  }
+});
+function theme(dark) {
+  document.documentElement.classList.toggle("dark", dark);
+  $("theme").innerHTML = icon(dark ? "sun" : "moon");
+  localStorage.setItem("theme", dark ? "dark" : "light");
+}
+theme(localStorage.getItem("theme") === "dark");
+$("theme").onclick = () =>
+  theme(!document.documentElement.classList.contains("dark"));
+$("toggle").onclick = () =>
+  document.body.classList.toggle(innerWidth > 900 ? "collapsed" : "open");
+$("closeNav").onclick = $("shade").onclick = () =>
+  document.body.classList.remove("open");
+$("find").onclick = () => {
+  $("filter").hidden = !$("filter").hidden;
+  $("filter").value = "";
+  $("filter").focus();
+  library();
+};
+$("filter").oninput = library;
+function choose(id) {
+  if (dirty && !confirm("Discard your unsaved edit?")) return;
+  dirty = false;
+  document.body.classList.remove("open");
+  $("player")?.pause();
+  selected = id;
+  loaded = null;
+  $("review").onclick = null;
+  $("review").replaceChildren();
+  $("create").hidden = !!id;
+  $("review").hidden = !id;
+  $("title").textContent = id ? "Transcript" : "New transcript";
+  window.scrollTo(0, 0);
+  library();
+  if (id) showJob();
+}
+$("new").onclick = () => choose(null);
+function library() {
+  if (!data) return;
+  const rows = data.jobs.filter((j) =>
+    j.name.toLowerCase().includes($("filter").value.toLowerCase()),
+  );
+  $("library").innerHTML =
+    rows
+      .map(
+        (j) =>
+          `<button class="job ${j.id === selected ? "active" : ""}" data-id="${j.id}">${icon("file-audio")}<span>${esc(j.name)}<small>${j.status === "done" ? clock(j.duration) + " · " + j.flags + " flagged" : esc(j.stage)}</small></span></button>`,
+      )
+      .join("") ||
+    `<div class="empty">${icon("folder-open")}<b>${data.jobs.length ? "No matches" : "No transcripts yet"}</b>${data.jobs.length ? "" : "Your recordings will<br> appear here."}</div>`;
+}
+$("library").onclick = (e) => {
+  const id = e.target.closest("[data-id]")?.dataset.id;
+  if (id) choose(id);
+};
+function setMode(next) {
+  mode = next;
+  $("modes").innerHTML = Object.entries(modes)
+    .map(
+      ([id, [i, name, desc]]) =>
+        `<button data-mode="${id}" aria-pressed="${id === mode}" class="mode ${id === mode ? "selected" : ""}">${icon(i)}<span class="radio"></span><h3>${name}</h3><small>${desc}</small></button>`,
+    )
+    .join("");
+  $("privacy").innerHTML =
+    mode === "hybrid"
+      ? icon("cloud") + "Paid verification"
+      : icon("shield-check") + "Local processing";
+  $("hybrid").hidden = mode !== "hybrid";
+  $("second").disabled = mode === "fast";
+  $("consent").checked = false;
+  hint();
+}
+$("modes").onclick = (e) => {
+  const id = e.target.closest("[data-mode]")?.dataset.mode;
+  if (id) setMode(id);
+};
+setMode(mode);
+const lang = new Intl.DisplayNames(["en"], { type: "language" });
+for (const code of "af am ar as az ba be bg bn bo br bs ca cs cy da de el es et eu fa fi fo fr gl gu ha haw he hi hr ht hu hy id is it ja jw ka kk km kn ko la lb ln lo lt lv mg mi mk ml mn mr ms mt my ne nl nn no oc pa pl ps pt ro ru sa sd si sk sl sn so sq sr su sv sw ta te tg th tk tl tr tt uk ur uz vi yi yo zh".split(
+  " ",
+))
+  $("language").add(new Option(lang.of(code), code));
+for (let i = 1; i <= 20; i++)
+  $("speakers").add(new Option(i + " speaker" + (i > 1 ? "s" : ""), i));
+for (const [id, n] of Object.entries(names))
+  if (id !== "speakers") $("model").add(new Option(n, id));
+$("model").value = "base";
+$("second").add(new Option("Alternate beam size", ""));
+for (const opt of $("model").options) $("second").add(opt.cloneNode(true));
+$("advanced").onclick = () => {
+  $("advancedPanel").hidden = !$("advancedPanel").hidden;
+};
+$("browse").onclick = () => $("pick").click();
+$("pick").onchange = () => {
+  add($("pick").files);
+  $("pick").value = "";
+};
+$("drop").ondragover = (e) => {
+  e.preventDefault();
+  $("drop").classList.add("over");
+};
+$("drop").ondragleave = () => $("drop").classList.remove("over");
+$("drop").ondrop = (e) => {
+  e.preventDefault();
+  $("drop").classList.remove("over");
+  add(e.dataTransfer.files);
+};
+$("sample").onclick = async () =>
+  add([
+    new File(
+      [await (await fetch("sample.flac")).blob()],
+      "LibriSpeech sample.flac",
+      { type: "audio/flac" },
+    ),
+  ]);
+function add(more) {
+  files.push(...more);
+  $("selected").innerHTML = files
+    .map(
+      (f, i) =>
+        `<div class="file">${icon("file-audio")}<b>${esc(f.name)}</b><small>${(f.size / 1048576).toFixed(1)} MB</small><button aria-label="Remove file" data-remove="${i}">${icon("x")}</button></div>`,
+    )
+    .join("");
+  $("consent").checked = false;
+  hint();
+}
+$("selected").onclick = (e) => {
+  const i = e.target.closest("[data-remove]")?.dataset.remove;
+  if (i != null) {
+    files.splice(+i, 1);
+    add([]);
+  }
+};
+function required() {
+  return [
+    ...new Set(
+      [
+        $("model").value,
+        mode !== "fast" && $("second").value,
+        +$("speakers").value && "speakers",
+      ].filter(Boolean),
+    ),
+  ];
+}
+function hint() {
+  if (!data) return;
+  const missing = required().filter((n) => !data.models[n]);
+  const installing = missing.some((n) => data.downloads[n] === "installing");
+  const cost = +$("budget").value * files.length;
+  $("key").textContent = data.key
+    ? "Server key available. Clips are sent only for disagreements."
+    : "Set OPENAI_API_KEY before starting the app to enable verification.";
+  $("estimate").textContent =
+    `Batch limit $​${cost.toFixed(2)} · About $0.01 per minute of submitted audio plus prompt and response tokens. Reservations can be higher.`;
+  $("hint").innerHTML = missing.length
+    ? icon("download") +
+      "Model download · " +
+      missing.map((n) => sizes[n]).join(" + ")
+    : mode === "hybrid"
+      ? icon("cloud") + "Per-file budget applies"
+      : icon("lock-keyhole") + "Audio stays on this computer";
+  $("start").innerHTML =
+    (installing
+      ? "Installing…"
+      : missing.length
+        ? "Install models"
+        : "Transcribe" +
+          (files.length > 1 ? " " + files.length + " files" : "")) +
+    icon("arrow-right");
+  $("start").disabled = busy || installing;
+}
+for (const id of ["model", "second", "speakers", "budget"])
+  $(id).oninput = hint;
+async function install(name) {
+  if (["parakeet", "speakers"].includes(name) && !data[name])
+    throw Error("Install the " + name + " Python extra first.");
+  await api("models/" + name, { method: "POST" });
+  data.downloads[name] = "installing";
+  hint();
+  if (modal === "models") manager();
+}
+$("start").onclick = async () => {
+  if (!data || busy) return;
+  if (
+    $("model").value === "parakeet" &&
+    mode !== "fast" &&
+    !$("second").value
+  ) {
+    $("advancedPanel").hidden = false;
+    $("second").focus();
+    toast("Select a Whisper cross-check, or use Fast to run only Parakeet.");
+    return;
+  }
+  if (!files.length && required().every((n) => data.models[n])) {
+    $("pick").click();
+    return;
+  }
+  busy = true;
+  hint();
+  try {
+    const missing = required().filter((n) => !data.models[n]);
+    if (missing.length) {
+      for (const n of missing) await install(n);
+      toast("Model installation queued. See Model manager for status.");
+      return;
+    }
+    if (!files.length) {
+      $("pick").click();
+      return;
+    }
+    const settings = {
+      mode,
+      clean: $("style").value === "clean",
+      denoise: $("denoise").checked,
+      consent: mode === "hybrid" && $("consent").checked,
+    };
+    for (const key of [
+      "model",
+      "second",
+      "device",
+      "language",
+      "precision",
+      "terms",
+    ])
+      settings[key] = $(key).value || (key === "terms" ? "" : null);
+    if (mode === "fast") settings.second = null;
+    for (const key of ["threads", "threshold", "budget", "speakers"])
+      settings[key] = +$(key).value;
+    if (mode !== "hybrid") settings.budget = 0;
+    if (mode === "hybrid" && !settings.consent)
+      throw Error("Review the upload consent before using Hybrid.");
+    let first = null;
+    const batch = files.slice();
+    if (
+      mode === "hybrid" &&
+      !confirm(
+        "Send disputed audio and text for " +
+          batch.length +
+          " file(s) to OpenAI with a combined limit of $" +
+          (settings.budget * batch.length).toFixed(2) +
+          "?",
+      )
+    )
+      return;
+    for (const f of batch) {
+      const form = new FormData();
+      form.set("file", f);
+      form.set("settings", JSON.stringify(settings));
+      const { id } = await api("jobs", { method: "POST", body: form });
+      first ??= id;
+      files.splice(files.indexOf(f), 1);
+    }
+    await refresh();
+    choose(first);
+  } finally {
+    busy = false;
+    add([]);
+  }
+};
+function manager() {
+  $("content").innerHTML =
+    "<p>Download once, then transcribe offline. Models are stored on this computer.</p>" +
+    Object.keys(data.models)
+      .map(
+        (n) =>
+          `<div class="modelRow"><div><b>${esc(names[n])}</b><small>${sizes[n]} · ${n === "speakers" ? "Anonymous speaker labels" : n === "parakeet" ? "25 European languages · CPU" : n === "base.en" ? "English" : "Multilingual"}</small></div>${data.models[n] ? "<span>Installed</span>" : data.downloads[n] === "installing" ? "<span>Installing…</span>" : `<button data-install="${n}">${icon("download")}${data.downloads[n] === "failed" ? "Retry" : "Install"}</button>`}</div>`,
+      )
+      .join("") +
+    "<p>Whisper weights are MIT licensed. Parakeet is CC BY 4.0. See THIRD_PARTY.md for terms and attribution.</p>";
+}
+$("content").onclick = (e) => {
+  const n = e.target.closest("[data-install]")?.dataset.install;
+  if (n) install(n);
+};
+$("models").onclick = () => {
+  if (!data) return;
+  modal = "models";
+  $("dialogTitle").textContent = "Model manager";
+  manager();
+  $("dialog").showModal();
+};
+$("help").onclick = () => {
+  $("dialogTitle").textContent = "Help & privacy";
+  $("content").innerHTML =
+    `<h3>Get started</h3><p>Choose files or a sample. Install the selected model once, then press Transcribe. For two different engines, choose a second model in Advanced. Leave it blank for two Whisper search strategies.</p>
+ <h3>Review uncertainty</h3><p>Select highlighted words to play their audio. Check disagreements to compare the exact phrases. Use the pencil to edit and the checkmark to save. Cleaned mode removes English fillers. JSON includes original word evidence.</p>
+ <h3>Where does my data go?</h3><p>Files are processed on the computer running this server. Audio, settings and transcripts stay in ~/.syllabraid until deleted. Hybrid alone sends clips and related text to OpenAI after consent. Resuming a Hybrid job continues under the same consent and budget.</p>
+ <p>Sample from LibriSpeech, 1272-128104-0000, © 2014 Vassil Panayotov, CC BY 4.0. See THIRD_PARTY.md.</p>`;
+  $("dialog").showModal();
+};
+$("closeDialog").onclick = () => $("dialog").close();
+$("dialog").onclose = () => (modal = "");
+async function refresh() {
+  const prev = data;
+  data = await api("status");
+  if (!prev && !data.models.base) {
+    const n = Object.keys(names).find(
+      (k) => k !== "speakers" && k !== "parakeet" && data.models[k],
+    );
+    if (n) $("model").value = n;
+  }
+  $("cpu").textContent = "CPU " + Math.round(data.cpu) + "%";
+  $("ram").textContent = "RAM " + Math.round(data.ram) + "%";
+  $("gpu").textContent = data.gpu || "";
+  $("gpu").hidden = !data.gpu;
+  $("installed").textContent = Object.values(data.models).filter(
+    Boolean,
+  ).length;
+  if (modal === "models") manager();
+  if (JSON.stringify(data.jobs) !== JSON.stringify(prev?.jobs)) library();
+  for (const [n, state] of Object.entries(data.downloads))
+    if (state === "failed" && prev?.downloads[n] !== "failed")
+      toast(
+        "Download failed. Check your connection and retry in Model manager.",
+      );
+  hint();
+  if (selected) await showJob();
+}
+async function poll() {
+  try {
+    await refresh();
+  } catch (e) {
+    toast("Connection lost. Is Syllabraid running?");
+  }
+  setTimeout(poll, 1800);
+}
+async function showJob() {
+  const j = data.jobs.find((j) => j.id === selected);
+  if (!j || loaded === j.id) return;
+  const path = "jobs/" + j.id;
+  const banner = `<div class="intro"><h1>${esc(j.name)}</h1><button id="delete" aria-label="Delete recording" title="Delete recording">${icon("trash-2")}</button></div>`;
+  if (j.status !== "done") {
+    const running = ["queued", "running"].includes(j.status);
+    $("review").innerHTML =
+      banner +
+      `<progress value="${j.progress}" max="1"></progress><p>${esc(j.stage)} · ${Math.floor(j.progress * 100)}% ${j.eta ? "· ~" + clock(j.eta) + " left" : ""}</p><div class="toolbar"><button id="manage">${running ? "Cancel" : "Resume"}</button></div>`;
+    $("manage").onclick = async () => {
+      if (
+        !running &&
+        j.settings.mode === "hybrid" &&
+        !confirm(
+          "Continue paid verification under the original file budget and upload consent?",
+        )
+      )
+        return;
+      await api(path + (running ? "/cancel" : "/resume"), { method: "POST" });
+      await refresh();
+    };
+    $("delete").hidden = running;
+  } else {
+    const doc = await api(path + "/result");
+    if (selected !== j.id || loaded === j.id) return;
+    loaded = j.id;
+    transcript(doc, path, banner);
+  }
+  $("delete").onclick = async () => {
+    if (!confirm("Delete this audio, transcript and checkpoints permanently?"))
+      return;
+    await api(path, { method: "DELETE" });
+    dirty = false;
+    choose(null);
+    await refresh();
+  };
+}
+function transcript(doc, path, banner) {
+  const { segments, words, audit, settings } = doc;
+  const runtime = [
+    ...new Set(
+      audit.flatMap((a) =>
+        a.candidates.map(
+          (h) => h.source.split("/")[0] + (h.runtime ? " · " + h.runtime : ""),
+        ),
+      ),
+    ),
+  ].join(" + ");
+  const charges =
+    audit.reduce((sum, a) => sum + (a.cloud.estimated_cost || 0), 0) / 1000000;
+  const disputes = audit.flatMap((a) =>
+    a.decisions.map((d) => ({
+      ...d,
+      time: a.offset + d.start,
+      sources: a.candidates.map((c) => c.source),
+    })),
+  );
+  const languages = [...new Set(audit.map((a) => a.language).filter(Boolean))];
+  const reports = audit.filter((a) => a.cloud.status);
+  $("review").innerHTML =
+    banner +
+    `<p>${clock(doc.duration)} · ${esc(modes[settings.mode][1])} · ${esc(runtime || settings.model)} · ${esc(languages.join(", ") || "Auto")} · ${settings.clean ? "Cleaned" : "Verbatim"}</p>
+ ${settings.mode === "hybrid" ? `<p>Reserved $${doc.reserved_usd.toFixed(4)} · Estimated successful requests $${charges.toFixed(4)} · ${esc([...new Set(reports.map((a) => a.cloud.status))].join(" · ") || "No requests")}</p>` : ""}
+ <div class="toolbar"><input type="search" id="search" placeholder="Search transcript" aria-label="Search transcript">
+ <label class="check"><input type="checkbox" id="flagged">Flagged (${words.filter((w) => w.flags.length).length})</label>
+ <button id="compare">${icon("layers-3")}Disputes (${disputes.length})</button>
+ <select id="format" aria-label="Export format">${data.formats.map((f) => `<option value="${f}">${f.toUpperCase()}</option>`).join("")}</select>
+ <a class="link" id="export">${icon("download")}Export</a></div>
+ <div class="evidence" id="evidence" hidden><b>Original evidence · selected reading in bold</b>
+ ${disputes.map((d) => `<button data-time="${d.time}">${clock(d.time)} &nbsp;<span>${d.options.map((t, i) => `${esc(d.sources[i])} ${d.selected === i ? "<b>" : ""}${esc(t || "∅")}${d.selected === i ? "</b>" : ""}`).join(" &nbsp; / &nbsp; ")} ${d.cloud ? " · Astra " + esc(d.cloud.choice) + " " + Math.round(d.cloud.confidence * 100) + "%" : ""}</span></button>`).join("") || "No competing readings."}</div>
+ <div class="player"><audio id="player" controls preload="metadata" src="/api/${path}/audio"></audio></div>
+ <div id="cues"></div>`;
+  const link = () =>
+    ($("export").href = "/api/" + path + "/export/" + $("format").value);
+  link();
+  $("format").onchange = link;
+  $("export").onclick = (e) => {
+    if (dirty) {
+      e.preventDefault();
+      toast("Save your edit before exporting.");
+    }
+  };
+  $("compare").onclick = () => ($("evidence").hidden = !$("evidence").hidden);
+  function draw(i) {
+    const seg = segments[i];
+    const original = !seg.edited && seg.original === seg.text;
+    const html = original
+      ? words
+          .slice(seg.first, seg.last + 1)
+          .map(
+            (w, k) =>
+              `<span id="w${seg.first + k}" data-time="${w.start}" title="${esc(w.flags.join(", "))} ${Math.round(100 * w.confidence)}%" class="${w.flags.length ? "flag" : ""}">${esc(k ? w.text : w.text.trimStart())}</span>`,
+          )
+          .join("")
+      : esc(seg.text);
+    return `<div class="cue" id="s${i}"><button class="at" data-time="${seg.start}">${clock(seg.start).replace(/^00:/, "")}</button><div class="copy"><b>${esc(seg.speaker)} ${seg.edited ? "Edited" : !original ? "Cleaned" : ""}</b>${html}</div><button aria-label="Edit cue" data-edit="${i}">${icon("pencil")}</button></div>`;
+  }
+  $("cues").innerHTML =
+    segments.map((s, i) => draw(i)).join("") ||
+    "<p>No speech detected. Check the recording and language.</p>";
+  function filter() {
+    segments.forEach(
+      (s, i) =>
+        ($("s" + i).hidden =
+          !s.text.toLowerCase().includes($("search").value.toLowerCase()) ||
+          ($("flagged").checked &&
+            !words.slice(s.first, s.last + 1).some((w) => w.flags.length))),
+    );
+  }
+  $("search").oninput = $("flagged").onchange = filter;
+  const player = $("player");
+  player.onerror = () =>
+    toast("Playback unavailable. Check that the audio cache still exists.");
+  $("review").onclick = async (e) => {
+    const target = e.target.closest("[data-time],[data-edit],[data-save]");
+    if (!target) return;
+    const { time, edit, save } = target.dataset;
+    if (time != null) {
+      player.currentTime = Math.max(0, +time - 0.08);
+      await player.play();
+      return;
+    }
+    if (edit != null) {
+      if (dirty) {
+        toast("Save your current edit first.");
+        return;
+      }
+      dirty = true;
+      const cue = $("s" + edit);
+      cue.querySelector(".copy").innerHTML =
+        '<textarea id="edit" aria-label="Cue text" maxlength="10000"></textarea>';
+      $("edit").value = segments[edit].text;
+      $("edit").focus();
+      target.outerHTML = `<button aria-label="Save cue" data-save="${edit}">${icon("check")}</button>`;
+      $("search").disabled = $("flagged").disabled = true;
+    } else if (save != null) {
+      const text = $("edit").value;
+      await api(path, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify([{ index: +save, text }]),
+      });
+      Object.assign(segments[save], { text, edited: true });
+      $("s" + save).outerHTML = draw(+save);
+      $("search").disabled = $("flagged").disabled = false;
+      dirty = false;
+      filter();
+      toast("Edit saved");
+    }
+  };
+  let last = -1,
+    word = -1;
+  player.ontimeupdate = () => {
+    const t = player.currentTime;
+    let a = 0,
+      b = segments.length;
+    while (a < b) {
+      const mid = (a + b) >> 1;
+      if (segments[mid].start <= t) a = mid + 1;
+      else b = mid;
+    }
+    const i = a > 0 && segments[a - 1].end >= t ? a - 1 : -1;
+    if (last !== i) {
+      $("s" + last)?.classList.remove("playing");
+      const el = $("s" + i);
+      el?.classList.add("playing");
+      if (
+        el &&
+        !dirty &&
+        !el.hidden &&
+        (el.getBoundingClientRect().bottom > innerHeight ||
+          el.getBoundingClientRect().top < 85)
+      )
+        el.scrollIntoView({ block: "center" });
+      last = i;
+    }
+    $("w" + word)?.classList.remove("current");
+    if (i >= 0)
+      for (let k = segments[i].first; k <= segments[i].last; k++)
+        if (words[k].start <= t && words[k].end >= t) {
+          word = k;
+          $("w" + k)?.classList.add("current");
+          break;
+        }
+  };
+}
+poll();

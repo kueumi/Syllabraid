@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "syllabraid"
+version = "0.1.0"
+description = "Offline transcription with reviewable speech recognition disagreements"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+license = "Apache-2.0"
+license-files = ["LICENSE","THIRD_PARTY.md"]
+dependencies = [
+  "faster-whisper==1.2.1", "ctranslate2==4.9.3", "numpy>=1.26,<3",
+  "av>=16,<20", "fastapi>=0.115,<1", "pydantic>=2.10,<3", "python-multipart>=0.0.22",
+  "uvicorn>=0.34,<1", "psutil>=6", "httpx>=0.28,<1", "rapidfuzz>=3.10,<4",
+  "huggingface-hub>=0.30,<3", "filelock>=3.17"
+]
+
+[project.optional-dependencies]
+parakeet = ["onnx-asr==0.13.0"]
+speakers = ["sherpa-onnx==2.0.4", "scipy>=1.14,<2"]
+dev = ["pytest>=8", "ruff>=0.11", "scipy>=1.14,<2"]
+
+[project.scripts]
+syllabraid = "syllabraid.cli:main"
+
+[tool.setuptools]
+packages = ["syllabraid"]
+
+[tool.setuptools.package-data]
+syllabraid = ["web/*", "*.json"]
+
+[tool.ruff]
+line-length = 104
+target-version = "py311"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

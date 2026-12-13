@@ -1,0 +1,5 @@
+*.cmd text eol=crlf
+*.command text eol=lf
+*.sh text eol=lf
+*.flac binary
+*.woff2 binary
