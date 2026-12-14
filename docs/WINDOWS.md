@@ -2,13 +2,34 @@
 
 **Requires local testing.** The cloud run used Linux CPU. The Ryzen 9 9950X3D, 64 GB DDR5 and RTX 5070 Ti desktop is a target with no measured compatibility or throughput yet. A GPU is unnecessary for all proofreading, the bundled app demo and CPU transcription.
 
+## Verify the exact beta ZIP
+
+Use the **public-beta** folder in the owner handoff, or the matching release attachments. The earlier private build has the same version string. Download the ZIP and SHA256SUMS-0.4.0rc1 together. In the download folder, open PowerShell. Compare the hash to a separately trusted copy if available. Stop on a mismatch. Use a fresh destination path.
+
+```powershell
+$zip = "Syllabraid-0.4.0rc1.zip"
+$line = Get-Content .\SHA256SUMS-0.4.0rc1 | Where-Object { $_.EndsWith("  " + $zip) }
+if (@($line).Count -ne 1) { throw "Missing or ambiguous checksum" }
+if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne $line.Split(" ")[0]) { throw "Checksum mismatch" }
+$dest = Join-Path $env:LOCALAPPDATA "Syllabraid-Beta-04"
+if (Test-Path $dest) { throw "Choose a fresh test directory" }
+Expand-Archive -LiteralPath $zip -DestinationPath $dest
+Set-Location (Join-Path $dest "Syllabraid")
+$env:SYLLABRAID_HOME = Join-Path $dest "test-library"
+$env:SYLLABRAID_ENABLE_CLOUD = "0"
+Remove-Item Env:OPENAI_API_KEY -ErrorAction SilentlyContinue
+& ".\Start Syllabraid.cmd"
+```
+
+The environment changes apply to this PowerShell session only. Keep it open. With a trusted archive and the server running, visit the loopback address below. To stop, use Ctrl+C in this window. The manual steps below are an alternative to the PowerShell start.
+
 ## First start
 
 1. Save the source archive and SHA256SUMS to a writable local folder. Compare `Get-FileHash .\Syllabraid-0.4.0rc1.zip -Algorithm SHA256` to the independently obtained digest. Extract to a short path such as a folder in Documents. Keep the old checkout and its environment separate. Finish any pending older job first.
 2. Inspect and double-click **Start Syllabraid.cmd**. The unsigned launcher downloads the pinned Windows x64 uv archive, verifies its SHA-256 and installs Python 3.12 and locked dependencies if needed. Do not bypass organizational execution controls. Use manual setup below if permitted. Keep the terminal open. Access `http://127.0.0.1:8765` on this desktop only.
-3. Select **Try the demo**. Expect four passages, ten seconds, the first near 45.5 s. Confirm replay, editing, Ctrl+Enter, ordinary search, close/reopen and TXT export. Test TXT and VTT without audio. Do this before installing recognition models.
+3. Select **Try the demo**. Expect four passages, ten seconds, the first near 45.5 s. Set Schedule to Exact · quality and update. Replay with context, change “Birk and Foster’s” to “Birket Foster’s”, save with Ctrl+Enter, close review, search for Birket and export TXT. Reopen the job and confirm the saved progress. Test TXT and VTT without audio. Do this before installing recognition models.
 
-For the standalone wheel with a local Python 3.12 installation, in PowerShell in the download directory:
+For the standalone wheel with a local Python 3.12 installation, open a new PowerShell window in the download directory.
 
 ```powershell
 py -3.12 -m venv proof-env

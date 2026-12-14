@@ -1,34 +1,30 @@
-# Syllabraid 0.4.0rc1 · release decision
+# Syllabraid 0.4.0 RC1 · public beta checklist
 
-**Ready for an owner-authorized, explicitly labeled public beta.** The release is prepared locally. There is no GitHub release, PyPI upload, program submission or public service. No known code or redistribution blocker was found for the reviewed source and Python packages. This is a maintainer assessment with the limitations below.
+**Hold publication.** Owner authorization covers local preparation only. The intended repository is [kueumi/Syllabraid](https://github.com/kueumi/Syllabraid). The planned maintainer is @kueumi with Issues and private GitHub advisories. No repository, release, package entry, post or application was created externally.
 
-## Draft GitHub prerelease
+## GitHub prerelease settings
 
-**Title** — Syllabraid 0.4.0 RC1 · Find passages worth a second listen
+Use title **Syllabraid 0.4.0 RC1 · Public beta**, tag `v0.4.0-rc.1-public-beta` at prepared main and [these release notes](../RELEASE_NOTES.md). Set pre-release true and latest false. See the [About description, topics and drafts](LAUNCH.md). No remote writes are part of this checklist.
 
-**Tag** — `v0.4.0-rc.1` on `main`. Mark as a pre-release. Both Python packages use PEP 440 version `0.4.0rc1`.
+The original local tag `v0.4.0-rc.1` remains at `f51dc1b`. Its 34 commits remain ancestors of the prepared version. The old tag is not the beta release target. Keep old private RC builds out of distribution. Both distributions still carry the requested, unpublished PEP 440 version `0.4.0rc1`. Use clean environments, verify the new checksums and never overwrite a published version.
 
-> Bring a transcript and choose how much audio to review. The offline planner shares context between nearby words and can reserve time per clip start. Use the new transcript-only checklist, or add a recording for playback and editing. The standalone library has no runtime dependencies.
->
-> Start with `python -m syllabraid_proof --demo` from the extracted source. Try the app's credited 88-second recording without downloading a model. Upgrade in a new virtual environment. The full application now depends on the matching Proof package.
->
-> On four complete English recordings, automatic scheduling covered 13.22% of reference edits at 5% playback versus 10.27% for lowest confidence first. It lost on one lecture. Exact scheduling with raw uncertainty was competitive with fitted scores. Human time savings remain untested. Please share synthetic examples of import or review problems, especially on Windows, macOS and assistive technology.
-
-Attach the source ZIP, two wheels, two source distributions, facilitator kit and SHA-256 list. The full-history bundle is provided for owner review and repository restoration. Keep the private development workspace separate. Do not attach local job directories or benchmark inputs.
+Attach only the reviewed source ZIP, two wheels, two Python source archives, captioned walkthrough (MP4 and VTT), optional pristine pilot ZIP and the public SHA-256 list. Keep the complete Git bundle and owner checks separate. Never attach a raw working directory or cloud home folder.
 
 ## Acceptance checklist
 
 - [x] Continued the existing history from `7f83388`. The public source archive uses only the committed tree. Generated caches, local job folders, working audio and restricted evaluation references are excluded.
 - [x] [Algorithm review](AUDIT-04.md), [proof and cost model](PROOF-MATH.md), [complete-recording results](RESULTS-04.md), frozen code provenance, negative findings and post hoc checks are documented. All earlier generated numerical reports regenerated unchanged. Scoring from saved 0.4 plans matched frozen records byte-for-byte.
-- [x] Linux x86-64, CPython 3.12.14, 121 tests including installed-model checks. Ruff lint and format passed. Desktop and mobile-sized Chromium covered demo, offline ASR, checklists, import with playback, stale revision handling in server tests, save, resume and export.
+- [x] Linux x86-64, CPython 3.12.14, 137 tests including installed-model checks. Ruff lint and format passed. Desktop and mobile-sized Chromium covered demo, offline ASR, checklists, import with playback, stale revision handling in server tests, save, resume and export.
 - [x] Source-only frozen dependency sync in a fresh directory passed using cached packages. Pinned uv 0.13.15 launcher digests matched all five artifacts in [upstream release metadata](https://github.com/astral-sh/uv/releases/tag/0.13.15). This verifies hashes only.
 - [x] Two builds from separate clean exports produced identical wheels and normalized source archives on the same Linux toolchain. Packaging checked with Twine 7.0.0 in strict mode. Fresh wheel and source installs exercised both demos, the six export formats and continuing to run Proof after removing the app. There is no overlapping file ownership.
-- [x] Python already available and the Proof wheel already downloaded, one Linux run took 3.13 s for `python -m venv`, offline pip installation and the fictional example. Download, interpreter installation and human setup time are outside this measurement.
+- [x] Python already available and the Proof wheel already downloaded, one Linux run took 3.07 s for `python -m venv`, offline pip installation and the fictional example. Download, interpreter installation and human setup time are outside this measurement.
 - [x] [Notices](../THIRD_PARTY.md) include demo, model, dataset and asset provenance. Exact sample bytes, concatenated demo and pilot PCM, references and pilot pair equality verified against LibriSpeech. No ASR weights or native runtime binaries are bundled in the project wheels.
 - [x] Public PyPI JSON and Simple endpoints both returned HTTP 404 for [syllabraid](https://pypi.org/pypi/syllabraid/json) and [syllabraid-proof](https://pypi.org/pypi/syllabraid-proof/json) on 14 December 2026 UTC. This is no guarantee of registrability. Neither name was claimed.
 - [x] [Voluntary pilot](../study/README.md), separate consent and analysis materials, [beta invitation](LAUNCH.md) and [program draft](CODEX-FOR-OSS.md) prepared. Timer tested with a controlled clock in an in-memory Chromium document. Direct file navigation was blocked by this cloud browser. No human measurements.
-- [ ] **Required for publication** — owner authorization, destination repository and maintainer identity. Check attribution and author records, choose reporting contacts, confirm the intended public files, enable private security reporting and verify artifact hashes. No remote has been created here.
-- [ ] **Required for PyPI** — recheck names and rights to the namespaces, create approved publishing credentials or trusted publishing, review the exact artifacts and publish the matching Proof version before the app. A project URL can be added once a public repository exists. Name conflicts require new metadata, lock, installation checks and builds. GitHub source and local wheels work independently of public index availability.
+- [x] [Security review](../SECURITY-AUDIT.md), [privacy data flow](../PRIVACY.md), [rights inventory](../LEGAL-INVENTORY.md) and [eight-language checks](LANGUAGES.md) completed locally. Recheck exact attached artifacts against the separate post-build verification record. A serious incident, unexpected binary, suspect credential or unresolved permission for any included item blocks distribution.
+- [ ] **GitHub gate** — obtain explicit approval first. Create the empty repository without a generated commit. Configure secret scanning, push protection and private vulnerability reporting wherever available before pushing history. If a control requires visibility first, enable it on the empty destination where possible. Document unavailable settings. Push only main and the intended beta tag. Inspect all alerts and private reporting, run hosted CI and compare the source commit and download hashes before announcing. Never push a live endpoint, older tag or local configuration.
+- [ ] **PyPI gate** — separate authorization, verify rights to both names and repeat the availability and advisory checks. Configure owner-controlled trusted publishing or project-specific credentials privately. Confirm the package URLs are live first. Review only each package's own wheel and tar.gz, publish matching Proof before the app and verify clean installs after each. Registration can be refused despite a 404. Stop on a name collision or unexpected existing version. Do not upload the source ZIP, study kit or research folders to PyPI.
+- [ ] **Outreach gate** — obtain approval, test all public links and reporting channels, then follow community rules. Begin with one opt-in feedback venue and the bundled sample. No human research or direct recruitment without separate governance and consent.
 - [ ] **Needed for broader claims** — native Windows, macOS, RTX 5070 Ti, hosted Actions and screen-reader runs, plus real participant data for claims about time or final accuracy. Paid verification has mock coverage only. There are no signed native installers. These gaps do not preclude a candid Linux-tested source beta.
 
 ## Rebuild without publishing
@@ -41,7 +37,7 @@ uv run --no-sync ruff check .
 uv run --no-sync ruff format --check .
 uv run --no-sync pytest -q
 uv run --no-sync python tools/build_release.py dist/rc
-uvx twine check --strict dist/rc/*
+uvx twine==7.0.0 check --strict dist/rc/*
 uv run --no-sync python tools/check_install.py dist/rc
 git archive --format=zip --prefix=Syllabraid/ -o dist/rc/Syllabraid-0.4.0rc1.zip HEAD
 git bundle create dist/rc/Syllabraid-0.4.0rc1.bundle --all

@@ -2,19 +2,49 @@
 
 Draft only. No message has been sent, event scheduled or integration agreed. Publish only with the owner’s approval and after the [release checks](RELEASE.md).
 
-## Announcement draft
+## Repository settings
 
-> **Have a transcript already? Try a ten-second review queue.**
->
-> Syllabraid Proof reads a local transcript and suggests passages worth another listen. Bring Whisper JSON or captions, set a playback budget and inspect the timestamps and reasons. It runs in Python without downloading a recognizer. A separate local app plays the clips and saves corrections. Plain text gets line-level prompts.
->
-> We are looking for reproducible feedback on importing real formats, deciding whether a clip has enough context, and navigating the editor with a keyboard. Start with the bundled, credited recording or the fictional command-line demo. No sign-up or recording upload is needed.
->
-> The project measures coverage of reference discrepancies. We do not know yet whether people finish faster or make better corrections. The evaluation includes failures and the scheduler’s limits. Please keep personal files private.
->
-> [Release and quick start] · [Evidence] · [Feedback template]
+**Destination** — [kueumi/Syllabraid](https://github.com/kueumi/Syllabraid), default branch main. Maintainer [@kueumi](https://github.com/kueumi). Use Issues for public bugs and private vulnerability reporting for security. No public email. Mark the release as a pre-release and leave latest stable unset.
 
-Replace the three placeholders only once the canonical public links exist.
+**About** — Find transcript passages worth replaying within a listening budget. Offline proofreading for Whisper JSON, captions and timed drafts, with a local editor and a Python library.
+
+**Topics** — transcription, proofreading, speech-to-text, speech-recognition, whisper, subtitles, webvtt, srt, accessibility, audio, offline, python, dynamic-programming, education
+
+## Reddit launch post
+
+**Title** — I built a local tool that picks which parts of a transcript to replay when you only have a few minutes
+
+I maintain Syllabraid. I wanted to make a long, imperfect transcript easier to check when I couldn’t replay the whole recording.
+
+In the sample, the transcript says “Birk and Foster’s.” The first suggested clip is around 45 seconds in. You can play the surrounding audio, compare a glossary spelling, change it to “Birket Foster’s” and export. Nothing changes until you edit it.
+
+The public beta accepts Whisper JSON, SRT, WebVTT and other timed drafts. The Python planner runs offline without dependencies. The optional local editor adds synchronized playback. No speech model is needed to try either demo.
+
+One limit worth knowing is that omissions may leave almost nothing to flag. In a small test on four full English recordings, the default queue covered 13.22% of reference edits with 5% of the audio, compared with 10.27% for lowest confidence first. It lost on one lecture. We haven’t measured whether people finish faster.
+
+[42-second demo](https://github.com/kueumi/Syllabraid/releases/download/v0.4.0-rc.1-public-beta/Syllabraid-demo.mp4) · [Code and setup](https://github.com/kueumi/Syllabraid) · [Results and limitations](https://github.com/kueumi/Syllabraid/blob/main/docs/RESULTS-04.md)
+
+If you try the sample, did the first clip give you enough context to make a decision? A description of where you got stuck would help. Please keep your own recordings and transcripts private.
+
+## Developer introduction
+
+I’m @kueumi, maintainer of Syllabraid Proof. If your ASR or caption tool already emits timestamps, you can turn those into a review queue without loading another recognizer. The Python library has no runtime dependencies. It returns time ranges, selected positions and reasons, and can charge for each playback start.
+
+```python
+from syllabraid_proof import analyze, load, plan
+
+report = analyze(load("captions.vtt"))
+for clip in plan(report, seconds=60, switch_seconds=1)["queue"]:
+    print(clip["start"], clip["end"], clip["text"])
+```
+
+Caption times are approximate. For known English JSON with timed word confidence, try `language="en"` in analyze. The first integration question is whether your tool can seek to the ranges while preserving its own cue layout. [Adapters](https://github.com/kueumi/Syllabraid/blob/main/examples/proofread.py) · [API](https://github.com/kueumi/Syllabraid/blob/main/syllabraid_proof/README.md). A tiny fictional fixture for an incompatible export is especially useful.
+
+## Voluntary beta invitation
+
+Could you try one task in the [Syllabraid public beta](https://github.com/kueumi/Syllabraid/releases/tag/v0.4.0-rc.1-public-beta)? Choose **Try the demo**, replay the first passage, edit a word and check the TXT export. Stop whenever you like. You can use the supplied sample throughout. There is no signup or automatic feedback collection.
+
+If you want to report a problem, [choose a feedback template](https://github.com/kueumi/Syllabraid/issues/new/choose) and include the beta version, OS, browser, task and what happened. Especially helpful are Windows installs, keyboard use and caption imports. Issues are public. No private audio, text, personal details or logs, please. Use [private reporting](https://github.com/kueumi/Syllabraid/security/advisories/new) for sensitive security issues. This is ordinary product feedback, separate from any research study.
 
 ## Where collaboration might help
 

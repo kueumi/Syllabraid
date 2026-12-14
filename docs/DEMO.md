@@ -53,3 +53,9 @@ Typing and caret navigation inside a text field use ordinary editing shortcuts. 
 ## Rebuild
 
 From an activated development checkout with system FFmpeg, LibriSpeech dev-clean and Whisper Tiny installed, run `python -m benchmarks.proof.demo data/LibriSpeech`. This writes proof.flac and proof.json under syllabraid/web. The audio joins eight consecutive clips from chapter 1272-128104, 0000 through 0007, with 250 ms silence following each. The glossary examples are deliberate teaching aids. This is a demonstration, separate from the independent benchmark. See [credits and licensing](../THIRD_PARTY.md).
+
+## Captioned public beta walkthrough
+
+The [42-second MP4](https://github.com/kueumi/Syllabraid/releases/download/v0.4.0-rc.1-public-beta/Syllabraid-demo.mp4) is prepared for the GitHub prerelease. Before publication use the local handoff file. Keep [Syllabraid-demo.vtt](Syllabraid-demo.vtt) beside it and choose that subtitle track in your player. The video uses real UI captures with explanatory titles. Sound is limited to the sample at 17.4–22.39 seconds. Open the sample, select **Schedule → Exact · quality** and update. Inspect the first phrase, choose **More context**, change the name, save, search and export. The source is 88 seconds. The playback allowance is ten seconds. The video duration and actual review time are separate.
+
+The audio and source wording are adapted from [LibriSpeech dev-clean](https://www.openslr.org/12/), © 2014 Vassil Panayotov, 1272-128104-0004, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The clip uses 44.86–49.85 s of the joined proof.flac with fades, resampling, captions and AAC encoding. See [asset notices](../THIRD_PARTY.md). The example shows a manually confirmed correction, without making a performance claim.

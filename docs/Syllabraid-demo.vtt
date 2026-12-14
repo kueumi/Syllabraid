@@ -1,0 +1,33 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.000
+An 88-second draft and ten seconds to listen.
+Where would you start?
+
+00:00:05.000 --> 00:00:11.000
+Exact scheduling selects four clips
+within the ten-second playback budget.
+
+00:00:11.000 --> 00:00:17.000
+The draft says “Birk and Foster’s”.
+A glossary suggests checking the name.
+
+00:00:17.400 --> 00:00:22.390
+[Recording] Mister Birket Foster’s landscapes
+smile at one much in the same way…
+
+00:00:23.000 --> 00:00:29.000
+The reviewer corrects “Birket Foster’s”
+and saves with Ctrl + Enter.
+
+00:00:29.000 --> 00:00:35.000
+Search for Birket and export the corrected text.
+The rest may still contain errors.
+
+00:00:35.000 --> 00:00:42.000
+Try the offline sample or run
+python -m syllabraid_proof --demo
+
+NOTE
+Audio and wording adapted from LibriSpeech ASR corpus, © 2014 Vassil Panayotov.
+https://www.openslr.org/12/ CC BY 4.0 https://creativecommons.org/licenses/by/4.0/

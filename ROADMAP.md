@@ -1,5 +1,11 @@
 # Roadmap
 
+## Maintainer priorities
+
+* **First week after release** — @kueumi monitors private advisories and install failures, then lost edits, accessibility and privacy. Reproduce on the shipped version with fictional fixtures. Ship a patch for a confirmed blocker.
+* **First month** — triage public reports weekly. Record exact OS, GPU runtime and transcript format only with consent. Publish compatibility results, keep lockfiles current and rerun the network regression before upgrades.
+* **Next milestone** — pick one integration requested by real users. Validate a time-range handoff with its maintainer. Seek language-specific evidence and human study approval separately. Defer new decoders and promotional work until adoption justifies them.
+
 ## First public beta cycle
 
 1. Owner reviews [distribution checks](docs/RELEASE.md) and approves any public action. Test the exact archive on an independent Linux account, Windows 11 and macOS. Record launch friction, package upgrades and recovery. Keep native installer and GPU support labeled unverified pending real tests.
