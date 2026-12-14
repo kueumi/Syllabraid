@@ -56,3 +56,9 @@ The research panel is distributed only as numerical measurements and retrieval m
 - [Earnings-22](https://github.com/revdotcom/speech-datasets/tree/main/earnings22) by Del Rio et al., 2022. Rev transcripts under CC BY-SA 4.0. The earnings call recordings have separate rights. Audio sourced through [the Argmax mirror](https://huggingface.co/datasets/argmaxinc/earnings22). Clipped and normalized for local evaluation.
 
 The optional pilot kit uses two additional concatenations of LibriSpeech dev-clean audio with matching corpus references and machine transcripts. See [the pilot attribution](study/ATTRIBUTION.md). The kit contains no participant data.
+
+### 0.4 candidate
+
+The standalone lecture example is original fictional text with illustrative scores. The optional GUI sample and demonstration, references and screenshots are derived from LibriSpeech as described above. The two separate pilot WAVs and source texts also retain CC BY 4.0. Verify their provenance and the matching draft pairs with `python -m tools.check_audio data/LibriSpeech --pilot runs/pilot`. No other speech corpus is included in either wheel. The application relies on the standalone package for its proofreading profile.
+
+The full-recording study used lecture 5 of both MIT 18.02 Fall 2007 (Denis Auroux) and 6.042J Fall 2010 (MIT OCW), plus Earnings-22 calls 4470010 and 4469669 from the sources credited above. [Source URLs and digests](benchmarks/full/sources.json) support local reproduction. Lecture videos via the Internet Archive, captions via MIT OCW. Only numeric evaluation measurements and retrieval metadata ship. No right to redistribute the media, transcripts or any adapted teaching content follows from the Apache license. Check rights for your own intended use before downloading. No pilot participant data, downloaded models or evaluation recordings belong in a release.

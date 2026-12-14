@@ -18,27 +18,17 @@ jobs:
           OPENBLAS_NUM_THREADS=1 uv run --no-sync python -m benchmarks.proof.report
           OPENBLAS_NUM_THREADS=1 uv run --no-sync python -m benchmarks.proof.repair
           OPENBLAS_NUM_THREADS=1 uv run --no-sync python -m benchmarks.proof.effort
-          git diff --exit-code -- docs/PROOF-REPAIRED.md docs/PROOF-EFFORT.md docs/TABLES.md docs/cost.svg docs/confidence.svg docs/PROOF-TABLES.md docs/review.svg
-      - name: Build source and wheel
+          uv run --no-sync python -m benchmarks.full.report
+          git diff --exit-code -- docs/TABLES-04.md docs/PROOF-REPAIRED.md docs/PROOF-EFFORT.md docs/TABLES.md docs/cost.svg docs/confidence.svg docs/PROOF-TABLES.md docs/review.svg
+      - name: Compare clean builds, validate metadata and check both installs
         run: |
+          uv run --no-sync python tools/build_release.py dist/rc
+          uvx twine check --strict dist/rc/*
+          uv run --no-sync python tools/check_install.py dist/rc
           VERSION=$(uv version --short)
-          uv build --wheel
-          uv build --wheel ./syllabraid_proof --out-dir dist
-          git archive --format=zip --prefix=Syllabraid/ -o "dist/Syllabraid-$VERSION.zip" HEAD
-          cd dist
-          sha256sum *.zip *.whl > "SHA256SUMS-$VERSION"
-      - name: Smoke test installed wheel
-        run: |
-          uv venv --python 3.12 /tmp/wheel
-          uv pip install --python /tmp/wheel/bin/python dist/syllabraid-*.whl
-          uv venv --python 3.12 /tmp/portable
-          uv pip install --offline --python /tmp/portable/bin/python dist/syllabraid_proof-*.whl
-          cp syllabraid/web/proof.json /tmp/example.json
-          cd /tmp
-          /tmp/wheel/bin/python -c "from syllabraid.routing import profile; assert profile()['version']=='en-cpu-1'"
-          /tmp/wheel/bin/syllabraid models
-          /tmp/portable/bin/syllabraid-proof example.json --seconds 10 --output plan.json
-          /tmp/portable/bin/python -c "import json; assert len(json.load(open('plan.json'))['plan']['queue']) == 4"
+          git archive --format=zip --prefix=Syllabraid/ -o "dist/rc/Syllabraid-$VERSION.zip" HEAD
+          cd dist/rc
+          sha256sum *.zip *.whl *.tar.gz > "SHA256SUMS-$VERSION"
       - uses: actions/upload-artifact@v4
         with:
           name: syllabraid-review

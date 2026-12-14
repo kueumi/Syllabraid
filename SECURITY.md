@@ -1,6 +1,6 @@
 # Security policy
 
-The current 0.3.x line receives fixes. Please report issues privately using GitHub's **Report a vulnerability** feature if enabled. If unavailable, open a minimal issue requesting a private contact channel. Do not post exploit details, sensitive media, transcripts, account keys or full job folders.
+The supported beta is 0.4.0rc1. Please reproduce older reports on the current candidate where possible. Please report issues privately using GitHub's **Report a vulnerability** feature if enabled. If unavailable, open a minimal issue requesting a private contact channel. Do not post exploit details, sensitive media, transcripts, account keys or full job folders.
 
 ## Local trust boundary
 
@@ -16,4 +16,8 @@ The Python transcription API uses temporary local storage and rejects Hybrid. It
 
 Benchmarks are an independent workflow. They persist references, audio and raw hypotheses in local working directories. Do not publish those directories or use them with confidential recordings. The committed numerical data comes from public research material.
 
-Uploaded transcript pairs are converted into local jobs with original words, confidence values and optional uncertainty reasons. The review cache, cue edits, counts and feedback about corrected terms remain in that job directory until deletion. JSON exports can contain all of these personal details. No usage analytics or study participation is built in. Keep data in a private user account. Imports are for trusted local material, with a 16 MiB timed transcript limit in the UI. The application does not constrain recording size or fully isolate decoder processes. Use trusted sources and check available disk space before starting long recordings.
+Uploaded transcript pairs are converted into local jobs with original words, confidence values and optional uncertainty reasons. The review cache, cue edits, counts and feedback about corrected terms remain in that job directory until deletion. JSON exports can contain all of these personal details. No usage analytics or study participation is built in. Keep data in a private user account. Imports are for trusted local material, with a 16 MiB transcript limit in the UI. The application does not constrain recording size or fully isolate decoder processes. Use trusted sources and check available disk space before starting long recordings.
+
+The standalone parser and scheduler do no networking. The transcript-only web checklist uses local multipart processing, which can spool temporary files. It creates no persistent app job. Checklist downloads and terminal output can contain sensitive text. Clear them separately. Use the default scheduling limit unless you can bound memory. Run large imports with sufficient memory and disk. A file-size check after form parsing does not bound the total resources needed for an upload.
+
+For a beta release, enable private advisory reporting and test the contact route before inviting reports. Maintain the lockfile, review native dependency updates and recheck licenses when changing a decoder. The application and standalone wheels install separate files as of 0.4. Start with a clean virtual environment on upgrade.
