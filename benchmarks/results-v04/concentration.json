@@ -1,0 +1,418 @@
+[
+  {
+    "id": "4470010",
+    "model": "tiny",
+    "total": {
+      "positions": 3567,
+      "shorter_than_50ms": 66,
+      "deletion_anchors": 99,
+      "max_deletions_at_one_anchor": 11,
+      "deletions": 146,
+      "anchors_with_an_edit": 914
+    },
+    "lowest": {
+      "positions": 93,
+      "shorter_than_50ms": 6,
+      "deletion_anchors": 2,
+      "max_deletions_at_one_anchor": 1,
+      "deletions": 2,
+      "anchors_with_an_edit": 80
+    },
+    "text": {
+      "positions": 212,
+      "shorter_than_50ms": 13,
+      "deletion_anchors": 3,
+      "max_deletions_at_one_anchor": 1,
+      "deletions": 3,
+      "anchors_with_an_edit": 156
+    },
+    "exact": {
+      "positions": 212,
+      "shorter_than_50ms": 13,
+      "deletion_anchors": 3,
+      "max_deletions_at_one_anchor": 1,
+      "deletions": 3,
+      "anchors_with_an_edit": 156
+    },
+    "raw": {
+      "positions": 211,
+      "shorter_than_50ms": 13,
+      "deletion_anchors": 2,
+      "max_deletions_at_one_anchor": 1,
+      "deletions": 2,
+      "anchors_with_an_edit": 158
+    },
+    "switch": {
+      "positions": 170,
+      "shorter_than_50ms": 8,
+      "deletion_anchors": 5,
+      "max_deletions_at_one_anchor": 2,
+      "deletions": 6,
+      "anchors_with_an_edit": 104
+    }
+  },
+  {
+    "id": "4470010",
+    "model": "parakeet",
+    "total": {
+      "positions": 3332,
+      "shorter_than_50ms": 0,
+      "deletion_anchors": 93,
+      "max_deletions_at_one_anchor": 30,
+      "deletions": 332,
+      "anchors_with_an_edit": 668
+    },
+    "lowest": {
+      "positions": 81,
+      "shorter_than_50ms": 0,
+      "deletion_anchors": 5,
+      "max_deletions_at_one_anchor": 6,
+      "deletions": 12,
+      "anchors_with_an_edit": 67
+    },
+    "text": {
+      "positions": 193,
+      "shorter_than_50ms": 0,
+      "deletion_anchors": 13,
+      "max_deletions_at_one_anchor": 25,
+      "deletions": 59,
+      "anchors_with_an_edit": 106
+    },
+    "exact": {
+      "positions": 193,
+      "shorter_than_50ms": 0,
+      "deletion_anchors": 13,
+      "max_deletions_at_one_anchor": 25,
+      "deletions": 59,
+      "anchors_with_an_edit": 106
+    },
+    "raw": {
+      "positions": 178,
+      "shorter_than_50ms": 0,
+      "deletion_anchors": 9,
+      "max_deletions_at_one_anchor": 25,
+      "deletions": 54,
+      "anchors_with_an_edit": 104
+    },
+    "switch": {
+      "positions": 164,
+      "shorter_than_50ms": 0,
+      "deletion_anchors": 7,
+      "max_deletions_at_one_anchor": 9,
+      "deletions": 24,
+      "anchors_with_an_edit": 78
+    }
+  },
+  {
+    "id": "4469669",
+    "model": "tiny",
+    "total": {
+      "positions": 16326,
+      "shorter_than_50ms": 656,
+      "deletion_anchors": 1011,
+      "max_deletions_at_one_anchor": 13,
+      "deletions": 1396,
+      "anchors_with_an_edit": 3639
+    },
+    "lowest": {
+      "positions": 366,
+      "shorter_than_50ms": 37,
+      "deletion_anchors": 23,
+      "max_deletions_at_one_anchor": 6,
+      "deletions": 38,
+      "anchors_with_an_edit": 292
+    },
+    "text": {
+      "positions": 493,
+      "shorter_than_50ms": 59,
+      "deletion_anchors": 7,
+      "max_deletions_at_one_anchor": 3,
+      "deletions": 9,
+      "anchors_with_an_edit": 437
+    },
+    "exact": {
+      "positions": 1115,
+      "shorter_than_50ms": 279,
+      "deletion_anchors": 24,
+      "max_deletions_at_one_anchor": 4,
+      "deletions": 33,
+      "anchors_with_an_edit": 853
+    },
+    "raw": {
+      "positions": 1071,
+      "shorter_than_50ms": 254,
+      "deletion_anchors": 24,
+      "max_deletions_at_one_anchor": 4,
+      "deletions": 33,
+      "anchors_with_an_edit": 821
+    },
+    "switch": {
+      "positions": 929,
+      "shorter_than_50ms": 237,
+      "deletion_anchors": 34,
+      "max_deletions_at_one_anchor": 7,
+      "deletions": 53,
+      "anchors_with_an_edit": 608
+    }
+  },
+  {
+    "id": "4469669",
+    "model": "parakeet",
+    "total": {
+      "positions": 15029,
+      "shorter_than_50ms": 10,
+      "deletion_anchors": 658,
+      "max_deletions_at_one_anchor": 143,
+      "deletions": 2320,
+      "anchors_with_an_edit": 1936
+    },
+    "lowest": {
+      "positions": 349,
+      "shorter_than_50ms": 10,
+      "deletion_anchors": 11,
+      "max_deletions_at_one_anchor": 3,
+      "deletions": 19,
+      "anchors_with_an_edit": 268
+    },
+    "text": {
+      "positions": 497,
+      "shorter_than_50ms": 9,
+      "deletion_anchors": 33,
+      "max_deletions_at_one_anchor": 78,
+      "deletions": 206,
+      "anchors_with_an_edit": 302
+    },
+    "exact": {
+      "positions": 762,
+      "shorter_than_50ms": 9,
+      "deletion_anchors": 35,
+      "max_deletions_at_one_anchor": 78,
+      "deletions": 206,
+      "anchors_with_an_edit": 363
+    },
+    "raw": {
+      "positions": 725,
+      "shorter_than_50ms": 9,
+      "deletion_anchors": 33,
+      "max_deletions_at_one_anchor": 18,
+      "deletions": 116,
+      "anchors_with_an_edit": 367
+    },
+    "switch": {
+      "positions": 603,
+      "shorter_than_50ms": 9,
+      "deletion_anchors": 29,
+      "max_deletions_at_one_anchor": 18,
+      "deletions": 103,
+      "anchors_with_an_edit": 238
+    }
+  },
+  {
+    "id": "cal5",
+    "model": "tiny",
+    "total": {
+      "positions": 5556,
+      "shorter_than_50ms": 332,
+      "deletion_anchors": 102,
+      "max_deletions_at_one_anchor": 9,
+      "deletions": 127,
+      "anchors_with_an_edit": 1004
+    },
+    "lowest": {
+      "positions": 205,
+      "shorter_than_50ms": 59,
+      "deletion_anchors": 11,
+      "max_deletions_at_one_anchor": 2,
+      "deletions": 14,
+      "anchors_with_an_edit": 157
+    },
+    "text": {
+      "positions": 234,
+      "shorter_than_50ms": 65,
+      "deletion_anchors": 1,
+      "max_deletions_at_one_anchor": 1,
+      "deletions": 1,
+      "anchors_with_an_edit": 173
+    },
+    "exact": {
+      "positions": 537,
+      "shorter_than_50ms": 179,
+      "deletion_anchors": 8,
+      "max_deletions_at_one_anchor": 3,
+      "deletions": 11,
+      "anchors_with_an_edit": 361
+    },
+    "raw": {
+      "positions": 525,
+      "shorter_than_50ms": 177,
+      "deletion_anchors": 7,
+      "max_deletions_at_one_anchor": 3,
+      "deletions": 10,
+      "anchors_with_an_edit": 361
+    },
+    "switch": {
+      "positions": 470,
+      "shorter_than_50ms": 172,
+      "deletion_anchors": 5,
+      "max_deletions_at_one_anchor": 3,
+      "deletions": 8,
+      "anchors_with_an_edit": 293
+    }
+  },
+  {
+    "id": "cal5",
+    "model": "parakeet",
+    "total": {
+      "positions": 5449,
+      "shorter_than_50ms": 1,
+      "deletion_anchors": 65,
+      "max_deletions_at_one_anchor": 25,
+      "deletions": 140,
+      "anchors_with_an_edit": 735
+    },
+    "lowest": {
+      "positions": 138,
+      "shorter_than_50ms": 0,
+      "deletion_anchors": 4,
+      "max_deletions_at_one_anchor": 5,
+      "deletions": 9,
+      "anchors_with_an_edit": 75
+    },
+    "text": {
+      "positions": 186,
+      "shorter_than_50ms": 0,
+      "deletion_anchors": 5,
+      "max_deletions_at_one_anchor": 1,
+      "deletions": 5,
+      "anchors_with_an_edit": 89
+    },
+    "exact": {
+      "positions": 263,
+      "shorter_than_50ms": 1,
+      "deletion_anchors": 5,
+      "max_deletions_at_one_anchor": 1,
+      "deletions": 5,
+      "anchors_with_an_edit": 125
+    },
+    "raw": {
+      "positions": 253,
+      "shorter_than_50ms": 1,
+      "deletion_anchors": 6,
+      "max_deletions_at_one_anchor": 1,
+      "deletions": 6,
+      "anchors_with_an_edit": 125
+    },
+    "switch": {
+      "positions": 231,
+      "shorter_than_50ms": 0,
+      "deletion_anchors": 2,
+      "max_deletions_at_one_anchor": 1,
+      "deletions": 2,
+      "anchors_with_an_edit": 78
+    }
+  },
+  {
+    "id": "mit6",
+    "model": "tiny",
+    "total": {
+      "positions": 9677,
+      "shorter_than_50ms": 300,
+      "deletion_anchors": 131,
+      "max_deletions_at_one_anchor": 10,
+      "deletions": 160,
+      "anchors_with_an_edit": 1013
+    },
+    "lowest": {
+      "positions": 225,
+      "shorter_than_50ms": 21,
+      "deletion_anchors": 3,
+      "max_deletions_at_one_anchor": 1,
+      "deletions": 3,
+      "anchors_with_an_edit": 162
+    },
+    "text": {
+      "positions": 298,
+      "shorter_than_50ms": 27,
+      "deletion_anchors": 2,
+      "max_deletions_at_one_anchor": 2,
+      "deletions": 3,
+      "anchors_with_an_edit": 123
+    },
+    "exact": {
+      "positions": 522,
+      "shorter_than_50ms": 34,
+      "deletion_anchors": 8,
+      "max_deletions_at_one_anchor": 2,
+      "deletions": 9,
+      "anchors_with_an_edit": 246
+    },
+    "raw": {
+      "positions": 487,
+      "shorter_than_50ms": 36,
+      "deletion_anchors": 7,
+      "max_deletions_at_one_anchor": 1,
+      "deletions": 7,
+      "anchors_with_an_edit": 280
+    },
+    "switch": {
+      "positions": 401,
+      "shorter_than_50ms": 19,
+      "deletion_anchors": 4,
+      "max_deletions_at_one_anchor": 2,
+      "deletions": 5,
+      "anchors_with_an_edit": 147
+    }
+  },
+  {
+    "id": "mit6",
+    "model": "parakeet",
+    "total": {
+      "positions": 10029,
+      "shorter_than_50ms": 3,
+      "deletion_anchors": 105,
+      "max_deletions_at_one_anchor": 14,
+      "deletions": 217,
+      "anchors_with_an_edit": 1334
+    },
+    "lowest": {
+      "positions": 197,
+      "shorter_than_50ms": 3,
+      "deletion_anchors": 5,
+      "max_deletions_at_one_anchor": 8,
+      "deletions": 12,
+      "anchors_with_an_edit": 130
+    },
+    "text": {
+      "positions": 254,
+      "shorter_than_50ms": 3,
+      "deletion_anchors": 6,
+      "max_deletions_at_one_anchor": 8,
+      "deletions": 16,
+      "anchors_with_an_edit": 121
+    },
+    "exact": {
+      "positions": 366,
+      "shorter_than_50ms": 3,
+      "deletion_anchors": 5,
+      "max_deletions_at_one_anchor": 4,
+      "deletions": 10,
+      "anchors_with_an_edit": 156
+    },
+    "raw": {
+      "positions": 371,
+      "shorter_than_50ms": 3,
+      "deletion_anchors": 4,
+      "max_deletions_at_one_anchor": 8,
+      "deletions": 11,
+      "anchors_with_an_edit": 198
+    },
+    "switch": {
+      "positions": 346,
+      "shorter_than_50ms": 2,
+      "deletion_anchors": 3,
+      "max_deletions_at_one_anchor": 3,
+      "deletions": 5,
+      "anchors_with_an_edit": 88
+    }
+  }
+]

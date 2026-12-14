@@ -71,3 +71,37 @@ def test_full_replay(tmp_path):
     rows[0]["sha"] = "different"
     with pytest.raises(ValueError, match="Unpaired"):
         build(rows)
+
+
+def test_published_panel_matches_source_and_recall():
+    from pathlib import Path
+
+    from benchmarks.full.capture import MANIFEST
+    from benchmarks.full.report import paired
+    from benchmarks.full.study import OUT
+    from benchmarks.proof.prepare import SOURCES
+
+    inputs = json.loads(MANIFEST.read_bytes())
+    hashes = {f["sha256"] for s in inputs.values() for f in s.values()}
+    assert len(hashes) == 8
+    assert hashes.isdisjoint(f["sha256"] for f in json.loads(SOURCES.read_bytes()).values())
+    rows = [json.loads(line) for line in (OUT / "records.jsonl").read_text().splitlines()]
+    assert len(paired(rows)) == 4
+    assert build(rows) == Path("docs/TABLES-04.md").read_text(encoding="utf8")
+    checks = json.loads((OUT / "concentration.json").read_bytes())
+    for r, x in zip(rows, checks, strict=True):
+        assert (r["id"], r["model"]) == (x["id"], x["model"])
+        total = r["total"]
+        assert total["found"] == total["delete"] + total["ins"] + total["sub"]
+        for pct, choices in r["results"].items():
+            assert len(choices) == (12 if pct == "5" else 4)
+            for key, d in choices.items():
+                assert 0 <= d["found"] <= total["found"]
+                assert d["ticks"] + d["clips"] * d["switch"] <= r["seconds"] * int(pct) / 10
+                if pct == "5" and key in x:
+                    assert x[key]["anchors_with_an_edit"] == d["hits"]
+                    assert x[key]["deletions"] == d["delete"]
+        assert r["results"]["5"]["exact"]["method"] == "exact"
+        for name in ("text", "wave"):
+            for bins in r["calibration"][name].values():
+                assert sum(b[0] for b in bins) == total["n"]
