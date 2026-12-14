@@ -1,0 +1,86 @@
+[
+  {
+    "pad": 1,
+    "asr_seconds": 18.0,
+    "cpu": 3.4322221720000012,
+    "midpoint_edits": 27,
+    "anchored_edits": 20,
+    "accepted": 2,
+    "cumulative": [
+      {
+        "time": 59.1,
+        "out": 8,
+        "in": 0,
+        "naive_delta": 6,
+        "guarded_delta": 0,
+        "guarded": false
+      },
+      {
+        "time": 45.5,
+        "out": 3,
+        "in": 2,
+        "naive_delta": 5,
+        "guarded_delta": -1,
+        "guarded": true
+      },
+      {
+        "time": 34.2,
+        "out": 6,
+        "in": 6,
+        "naive_delta": 5,
+        "guarded_delta": -1,
+        "guarded": false
+      },
+      {
+        "time": 24.5,
+        "out": 9,
+        "in": 10,
+        "naive_delta": 5,
+        "guarded_delta": -2,
+        "guarded": true
+      }
+    ]
+  },
+  {
+    "pad": 2,
+    "asr_seconds": 26.0,
+    "cpu": 3.654603924,
+    "midpoint_edits": 18,
+    "anchored_edits": 17,
+    "accepted": 4,
+    "cumulative": [
+      {
+        "time": 59.1,
+        "out": 8,
+        "in": 8,
+        "naive_delta": -2,
+        "guarded_delta": -2,
+        "guarded": true
+      },
+      {
+        "time": 45.5,
+        "out": 3,
+        "in": 2,
+        "naive_delta": -3,
+        "guarded_delta": -3,
+        "guarded": true
+      },
+      {
+        "time": 34.2,
+        "out": 6,
+        "in": 6,
+        "naive_delta": -4,
+        "guarded_delta": -4,
+        "guarded": true
+      },
+      {
+        "time": 24.5,
+        "out": 9,
+        "in": 10,
+        "naive_delta": -4,
+        "guarded_delta": -5,
+        "guarded": true
+      }
+    ]
+  }
+]

@@ -296,11 +296,11 @@ proofDialog.onkeydown = (e) => {
   }
   e.preventDefault();
 };
-async function openPrepared(id) {
+async function openPrepared(id, autostart = true) {
   await refresh();
   choose(id);
   await showJob();
-  if (selected === id) openProof("jobs/" + id);
+  if (autostart && selected === id) openProof("jobs/" + id);
 }
 $("proofDemo").onclick = async () => {
   $("proofDemo").disabled = true;
@@ -327,8 +327,9 @@ $("pairForm").onsubmit = async (e) => {
       body: new FormData($("pairForm")),
     });
     $("pair").close();
+    const autostart = $("pairReview").checked;
     $("pairForm").reset();
-    await openPrepared(id);
+    await openPrepared(id, autostart);
   } catch (e) {
     $("pairError").textContent = e.message;
   } finally {

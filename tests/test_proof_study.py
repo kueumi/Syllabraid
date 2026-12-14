@@ -50,3 +50,20 @@ def test_full_scoring_without_panel(tmp_path):
     assert row["total"]["ins"] == 20
     for data in row["budgets"].values():
         assert data["oracle"]["found"] >= data["proposed"]["found"]
+
+
+def test_pilot_score_and_guard(tmp_path):
+    from benchmarks.proof.boundaries import guarded
+    from benchmarks.proof.trial import score
+
+    (tmp_path / "A-reference.txt").write_text("a b c")
+    (tmp_path / "A-ordinary.json").write_text('[{"text":"a"},{"text":"wrong"},{"text":"c"}]')
+    (tmp_path / "saved.txt").write_text("a b c")
+    result = score(tmp_path, "A", tmp_path / "saved.txt")
+    assert result["net_edits_removed"] == 1
+    draft = [{"text": t, "start": k} for k, t in enumerate(["a", "wrong", "c"])]
+    rival = [{"text": t, "start": k} for k, t in enumerate(["a", "b", "c"])]
+    q = {"indices": [1], "start": 0.5, "end": 2}
+    assert guarded(draft, rival, q) == (1, 2, [rival[1]])
+    assert guarded(draft, [], q) is None
+    assert guarded(draft, rival[:2], q) is None

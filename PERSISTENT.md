@@ -102,3 +102,9 @@ The main package now embeds the portable library and CLI. A separate 24 KiB Pyth
 ### Negative development pilot
 
 On the 200-word demo reference, Tiny made 22 aligned edits, a full 88.345 s Parakeet decode made 7, and blindly splicing midpoint-aligned Parakeet predictions from four short review clips plus 1 s each side (18 s of ASR input) made 27. The initial selective run used 4.96 warm decoder CPU seconds vs 30.99 for full decoding, with 21.04 seconds load and warm-up. No automatic word replacement will ship. Inspect bounded-context splicing as an explicitly post hoc development diagnostic. The pilot is unrelated to the locked panel.
+
+### Post hoc diagnosis and human validation kit
+
+With 1 s padding the 59.1 s clip lost eight draft words and returned zero in-range rival words, costing six additional edits. Bracketing replacements with time-compatible equal words accepted two of four clips and reduced errors to 20. With 2 s pads midpoint splicing made 18 errors and anchored splicing 17, versus 22 initially and 7 for full Parakeet. Exploratory demo only. Keep the negative result and never promote splicing from this pilot. To reproduce run benchmarks.proof.secondary then benchmarks.proof.boundaries as modules.
+
+Prepared study/ consent, facilitator protocol, questionnaire, counterbalancing and a blank CSV. Built two local LibriSpeech task pairs in runs/v3/trial using benchmarks.proof.trial. Same draft and timings in ordinary and assisted variants. A neutral import option avoids accidental first-clip exposure. References require blinded adjudication. No recruiting, participants or human outcomes.
