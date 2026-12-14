@@ -2,17 +2,36 @@
 
 The main app includes a real draft and audio. Installation requires Python packages, but **the demo and transcript import do not require any ASR weights**. After installation the review workflow runs offline.
 
-1. Start Syllabraid and choose **Try proofreading** below the drop area. A local copy opens with a ten-second playback budget and four prioritized clips. Turn off **Autoplay** for manual playback.
+1. Start Syllabraid and choose **Try the demo** beside Import transcript. A local copy opens with a ten-second playback budget and four prioritized clips. Turn off **Autoplay** for manual playback.
 2. Replay the phrase near 00:45. The recognizer heard “Birk and Foster's”. The demo glossary suggests the name “Birket Foster”. Listen with **More context**, then edit the complete cue, retaining the possessive. Suggestions are never applied automatically. Other examples include “Latins” near 00:27 and “Lennils” near 00:35. The reference in [examples](../examples/proof-reference.txt) contains the corpus wording. Treat it as a guide.
 3. Press **Ctrl+Enter** or **Cmd+Enter** to save and go to the new highest priority passage. Confirm a correct cue without editing or skip a clip. Both debit the planned duration. Only check the box about a corrected word when you want other occurrences of that exact original form prioritized. The editor preserves the recorded draft and timestamps.
-4. Change **Playback budget** to 15 seconds and choose **Update queue**. This changes the total allowance, including already charged passages. The progress indicator counts scheduled seconds committed, not elapsed human time. Replays, manual navigation and typing take additional time. The key-term option doubles the weight of a fixed English vocabulary, numbers and supplied glossary matches.
+4. Change **Budget** to 15 seconds and choose **Update queue**. This changes the total allowance, including already charged passages. The progress indicator counts scheduled seconds committed, not elapsed human time. Replays, manual navigation and typing take additional time. The key-term option doubles the weight of a fixed English vocabulary, numbers and supplied glossary matches.
 5. Close the dialog to search the full transcript, listen at any timestamp, correct other cues or export. **Resume proofreading** retains local progress. Resetting progress keeps saved text edits. JSON exports retain original text alongside edits. Share a checked plain-text export if the original contains private information.
 
 ![Proofreading a short passage with a supplied glossary spelling](proof.png)
 
+## A 45-second demonstration script
+
+| Time | Show | Say |
+|---|---|---|
+| 0–8 s | Select **Try the demo** | “This is an existing 88-second draft. I have ten seconds of listening time.” |
+| 8–18 s | Play the first passage at 45.5 s and choose **More context** | “The recognizer heard ‘Birk and Foster’s’. The glossary gives me a spelling to check.” |
+| 18–31 s | Press **E**, change just the name to “Birket Foster’s”, save with Ctrl+Enter | “I chose the wording. The original timing is still here, and the remaining budget updates.” |
+| 31–45 s | Close review, search **Birket**, export TXT | “The queue helped me choose where to listen. The rest of this transcript can still contain errors.” |
+
+The ten-second queue contains four clips starting at 45.5, 59.1, 24.5 and 34.2 seconds in that priority order before any feedback. Replaying with context adds actual time. This sample uses the credited LibriSpeech recording and supplied glossary. It demonstrates a workflow only.
+
+| Stage | Example |
+|---|---|
+| Machine draft | Mr. Birk and Foster's landscapes smile at one … |
+| Evidence | 45.5–46.7 s, low confidence and an alias in the supplied glossary |
+| After a reviewer accepts the spelling | Mr. Birket Foster's landscapes smile at one … |
+
 ## Your own transcript
 
-Use **Import transcript** to pair a trusted recording with a UTF-8 JSON, CSV, VTT or SRT file up to 16 MiB. Use a single chronological track with monotonically increasing starts and ends. The editor reflows words into cues. Subtitle word times are interpolated, with a heuristic order and no invented probabilities. For precise review, export word times and decoder confidence. Uncheck **Start prioritized playback after import** to go straight to ordinary editing. Imported material is stored in the local job directory like an ordinary recording. The server runs on the same computer as the app process.
+Choose **Import transcript**. Leave the audio empty to get a temporary checklist. Save it locally as JSON or close to discard it. With a TXT file, check repeated phrases, glossary aliases and uncertainty markers at their line numbers. For a lecture, follow [the student walkthrough](LECTURES.md). Enter a per-start allowance to count clip changes against your budget. Keep it at zero for a pure listening cap.
+
+Use **Import transcript** to pair a trusted recording with a UTF-8 JSON, JSONL, CSV, VTT or SRT file up to 16 MiB. Use a single chronological track with monotonically increasing starts and ends. The editor reflows words into cues. Subtitle word times are interpolated, with a heuristic order and no invented probabilities. For precise review, export word times and decoder confidence. Uncheck **Start prioritized playback after import** to go straight to ordinary editing. Paired material is stored in the local job directory like an ordinary recording. The server runs on the same computer as the app process.
 
 For fresh speech recognition choose any local mode, then **Proofread**. The earlier **Start review** control still plays the original whole-cue queue where present. The new planner runs on top of the selected transcript. It does not invoke another decoder or paid verification.
 

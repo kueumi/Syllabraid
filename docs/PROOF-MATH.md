@@ -60,3 +60,17 @@ with $K$ merged blocks, setup time $s$ per block and typing time $t$ per expecte
 ## Research context
 
 [Confidence estimation for attention-based speech models](https://arxiv.org/abs/2010.11428) motivates separating recognized-token evidence from actual correctness. [Whisper](https://arxiv.org/abs/2212.04356) and [Distil-Whisper](https://arxiv.org/abs/2311.00430) motivate keeping a competitive single-pass path. [Updated Corpora and Benchmarks for Long-Form Speech Recognition](https://arxiv.org/abs/2309.15013) motivates explicit handling of recording and transcript boundaries. The implementation explores simple transferable features and overlap-aware scheduling. It makes no priority claim over existing work in confidence estimation, knapsack optimization or active learning.
+
+## 0.4 extension · a fixed time cost per clip
+
+A player can continue over a short gap if doing so is cheaper than stopping and starting again. In addition to the audio ticks, reserve a fixed integer cost $s$ for each start, including the first. This parameter is optional and defaults to zero. The new hard constraint on a set of played blocks $P$ is
+
+$$\sum_{[l,r)\in P}(r-l+s) \le B.$$
+
+The objective still credits only complete evidence intervals. For a fixed selection of positions, begin with its merged audio blocks. For any gap of $g$ ticks the two alternatives are to play through it for $g$, or to interrupt playback for $s$. Each choice is independent because the cost is constant and the recording order is fixed. The minimum feasible charge is the sum of the selected union lengths, plus $s$ for the first block and $\min(g,s)$ for each successive gap. An empty selection costs zero.
+
+This equals the length of the union after changing every interval to $[a_i,b_i+s)$. The synthetic tails can extend past the recording. Both endpoint orders are preserved. Thus the same dynamic program optimizes this objective exactly. Subtract $s$ from each merged right endpoint before playback. This implements bridging at ties and includes any positions incidentally covered by the bridge. Conversely, any feasible playback schedule induces a selection whose minimum charge is at most its actual charge. So no arbitrary gap playback can beat the extended-interval optimum for these fixed values and costs. See [implementation](../syllabraid_proof/intervals.py) and [independent playback mask tests](../tests/test_budget04.py).
+
+The cap rounds down to whole 100 ms ticks with a small numerical tolerance. The per-start cost rounds up. Example with 1 s starts and 5 s total, listening to [0,1), [1.5,2) and [5,6) separately would cost 5.5 s. Playing [0,2) and [5,6) costs exactly 5 s. It includes 0.5 s of extra audio and one fewer interruption.
+
+This result does not extend to jump-distance penalties, uncertain context needs, variable reading speed or fatigue. Priority order after selection still uses playback density. A prefix of this order need not be optimal at a smaller budget. Every new plan is conditional on prior charges, including repeated context. The greedy approximation also uses the extended costs but has no optimality bound. Positive switch cost replaces the illustrative setup allowance, avoiding double charging. No duration for a human action has been inferred from this model.

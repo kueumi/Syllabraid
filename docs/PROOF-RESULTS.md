@@ -6,7 +6,7 @@
 
 ## The main test
 
-We tested the opening five minutes of 47 recordings and three complete shorter recordings from **50 independent source IDs**. Total unique audio was 4 h 6 min 3 s. The panel covers 18 talks, 16 podcasts including interviews, 12 university lectures in mathematics and computer science, and four earnings calls. Ten sources have added noise. The trial sampled long-form sources, so it says little about the final hour of a lecture, topic changes or repeated speakers over a series.
+We tested the opening five minutes of 47 recordings and three complete shorter recordings from **50 distinct source IDs**. Total unique audio was 4 h 6 min 3 s. The panel covers 18 talks, 16 podcasts including interviews, 12 university lectures in mathematics and computer science, and four earnings calls. Ten sources have added noise. The trial sampled long-form sources, so it says little about the final hour of a lecture, topic changes or repeated speakers over a series.
 
 Whisper Tiny and Parakeet each produced a transcript for every recording. The primary queue uses a **single** output plus audio. We counted reference edits whose complete padded evidence lay in the queue. We averaged recall for both models within each recording, then across recordings. The uncertainty intervals use 10,000 paired resamples of 37 independent grouping units, including whole courses and podcast series. These are simulation results against references, without human corrections.
 
