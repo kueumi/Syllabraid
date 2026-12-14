@@ -55,7 +55,7 @@ def checklist(
     words = parse(data, fmt, max_words=200_000)
     if not words:
         raise ValueError("Empty transcript")
-    doc = analyze(words, glossary=glossary, estimate=estimate)
+    doc = analyze(words, glossary=glossary, estimate=estimate, language="en" if estimate else None)
     selected = plan(doc, seconds, importance=float(bool(glossary)), **_options(method))
     return {"mode": "timed", "plan": selected, "quality": doc["quality"]}
 
@@ -76,13 +76,14 @@ def _import(
             "The last word ends after this recording. Check the transcript and audio pair."
         )
     for w in words:
-        w["text"] = " " + w["text"]
+        w["text"] = ("" if w.get("join_left") else " ") + w["text"]
         w["flags"] = ["approximate"] if w["approximate"] else []
         if w["confidence"] is not None and w["confidence"] < 0.7:
             w["flags"].append("low")
     settings = Settings(
         mode="fast",
         model="custom.imported",
+        language="en" if estimate else None,
         glossary=glossary,
         review_seconds=round(min(120, seconds * 0.1), 1),
     )
@@ -110,7 +111,7 @@ def completed(
     *,
     fmt: str = "auto",
     glossary: list[str] | None = None,
-    estimate: bool = True,
+    estimate: bool = False,
 ) -> str:
     """Install the bundled example or a local transcript pair, without checking for ASR models."""
     base = home()
@@ -130,7 +131,7 @@ def completed(
             p / "state.json",
             {
                 "id": uid,
-                "name": Path(name).name[:240],
+                "name": jobs.display_name(name),
                 "created": time.time(),
                 "status": "done",
                 "progress": 1,
@@ -149,7 +150,7 @@ def completed(
 
 
 def _evidence(p, doc):
-    cache = p / f"proof-{__version__}.json"
+    cache = p / f"proof-{__version__}-lang1.json"
     if cache.is_file():
         return read(cache)
     s = doc["settings"]
@@ -163,12 +164,16 @@ def _evidence(p, doc):
                 "shampooer | shampoo or",
             ]
         )
-    langs = {r.get("language") for r in doc["audit"] if r.get("language")}
-    english = s.get("language") in (None, "en") and not langs - {"en"}
+    langs = {r.get("language") for r in doc["audit"]}
+    english = (langs == {"en"} or (not langs and s.get("language") == "en")) and s.get("language") in (
+        None,
+        "en",
+    )
     report = analyze(
         doc["words"],
         duration=doc["duration"],
         estimate=english and doc.get("estimate", True),
+        language="en" if english else "und",
         glossary=glossary,
     )
     for w in report["words"]:
@@ -207,7 +212,9 @@ def _queue(report, state, segments):
         clip["emitted"] = focal["emitted"]
         clip["deletion"] = focal["deletion"]
         clip["suggestions"] = [s for i in ix for s in words[i]["suggestions"]][:4]
-        clip["original"] = [words[i]["text"] for i in ix]
+        clip["original"] = [
+            ("" if words[i].get("join_left") or i == ix[0] else " ") + words[i]["text"] for i in ix
+        ]
         clip["highlight"] = ix.index(clip["focus"])
     return plan
 
@@ -232,7 +239,7 @@ def session(uid: str, op: Operation) -> dict:
         segments = doc["segments"]
         # One immutable plan per revision. A stale cache is discarded after a manual edit
         # or upgrade. Never take clip bounds, indices or costs from the client.
-        cache = p / f"queue-{__version__}.json"
+        cache = p / f"queue-{__version__}-lang1.json"
 
         def current():
             if cache.is_file():

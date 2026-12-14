@@ -11,7 +11,7 @@ from functools import lru_cache
 from importlib.resources import files
 from pathlib import Path
 
-from .formats import parse
+from .formats import combine, parse, units
 from .intervals import covered, grid, schedule
 from .risk import features, important, probability, token, waveform
 
@@ -48,9 +48,10 @@ def _matches(words, glossary):
         if not canonical:
             continue
         for form in (canonical, *aliases):
-            parts = [token(t) for t in form.split()]
-            if parts and all(parts):
-                phrases[parts[0]].append((parts, canonical, form != canonical))
+            forms = {tuple(token(form[a:b]) for a, b in units(form, split)) for split in (False, True)}
+            for parts in sorted(forms):
+                if parts and all(parts):
+                    phrases[parts[0]].append((list(parts), canonical, form != canonical))
     keys = [token(w["text"]) for w in words]
     for i, t in enumerate(keys):
         for parts, name, alias in phrases[t]:
@@ -73,9 +74,17 @@ def analyze(
     alternative: object | None = None,
     glossary: Iterable[str] = (),
     estimate: bool = True,
+    language: str | None = None,
 ) -> dict:
     """Import timed words, optionally add WAV evidence, then return a JSON-compatible report."""
     words = parse(data, fmt)
+    # A conflicting label wins over a caller's English flag. Unlabelled
+    # material does not receive the English profile by default.
+    labels = {(w.get("language") or language or "und").lower().split("-")[0] for w in words}
+    if language:
+        labels.add(language.lower().split("-")[0])
+    english = labels == {"en"}
+    estimate = estimate and english
     last = words[-1]["end"] if words else 0.0
     levels = None
     if audio is not None:
@@ -138,7 +147,7 @@ def analyze(
             reasons.append("Audio level drops")
         w.update(
             index=i,
-            important=important(w["text"]),
+            important=important(w["text"]) if english else any(c.isdigit() for c in w["text"]),
             disputed=alt is not None,
             emitted=p,
             substitution=sub,
@@ -156,6 +165,7 @@ def analyze(
         "words": words,
         "quality": {
             "words": len(words),
+            "scoring": "english-profile" if estimated else "heuristic",
             "estimated_words": estimated,
             "expected_errors": total if estimated == len(words) and estimated else None,
             "disagreements": sum(w["disputed"] for w in words),
@@ -276,7 +286,7 @@ def plan(
                 "reasons": reasons or ["Highest combined risk in this interval"],
                 "benefit": gain,
                 "expected_errors": expected if known else None,
-                "text": " ".join(words[i]["text"] for i in range(indices[0], indices[-1] + 1)),
+                "text": combine(words[indices[0] : indices[-1] + 1]),
             }
         )
     queue.sort(key=lambda c: -c["benefit"] / c["seconds"])

@@ -1,0 +1,50 @@
+{
+  "ar": {
+    "locale": "ar_eg",
+    "id": "1993",
+    "file": "10019390257075855641.wav",
+    "sha256": "40d979a6239fc08951f387c671fb5fc46fffdc5df823ed1dbdb809bc75e26620"
+  },
+  "zh": {
+    "locale": "cmn_hans_cn",
+    "id": "1906",
+    "file": "10026684690566417990.wav",
+    "sha256": "a72c0b59fdba80850552af7991de07f9f4940846d2d70f0890eeb153c40f164b"
+  },
+  "de": {
+    "locale": "de_de",
+    "id": "2003",
+    "file": "10004059102127011984.wav",
+    "sha256": "1603ed8fcea31a7f32f51d137eaa3516d15aca947898b81a136f4a9732f08ad2"
+  },
+  "en": {
+    "locale": "en_us",
+    "id": "1904",
+    "file": "1003119935936341070.wav",
+    "sha256": "33aca50159ec2e3cbcc894eb26faa916d6badb1b49fb75994973561540a7f012"
+  },
+  "es": {
+    "locale": "es_419",
+    "id": "2001",
+    "file": "1001146817223348054.wav",
+    "sha256": "861ceedc4d50fbe52fc89b6d0c0fa740b9cd6fa668388e754064847386af0faf"
+  },
+  "fr": {
+    "locale": "fr_fr",
+    "id": "1987",
+    "file": "10043298898524273336.wav",
+    "sha256": "c834367fd212902124bdd0e0f6c1f16b5561af6386600f145e5aec50008b298d"
+  },
+  "ja": {
+    "locale": "ja_jp",
+    "id": "1828",
+    "file": "10020345318418093976.wav",
+    "sha256": "bd1b9533cfa176b8c2a71ecb4821a02bc86fa368d096373efe8d8dceafb35634"
+  },
+  "ko": {
+    "locale": "ko_kr",
+    "id": "1883",
+    "file": "10015989594226850325.wav",
+    "sha256": "e6bc095e55046de927d7c937f036f96ebb506570648ad9ae7c6576febfc4746a"
+  }
+}

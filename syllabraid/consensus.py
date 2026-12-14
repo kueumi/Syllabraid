@@ -140,7 +140,11 @@ def reconcile(
                 right.append(b.words[j])
             k += 1
         trained = {a.source, b.source} == {"base.en/5", "parakeet"}
-        scores = [evidence(ws, h.source, terms, trained) for ws, h in zip((left, right), hyps)]
+        english = a.language == b.language == "en"
+        scores = [
+            evidence(ws, h.source if english else "", terms, trained and english)
+            for ws, h in zip((left, right), hyps)
+        ]
         # A gap has no acoustic probability. Give it neutral evidence unless a
         # competing insertion is weak. Breaking ties always favors the primary.
         prob = 1 / (1 + math.exp(scores[0] - scores[1]))

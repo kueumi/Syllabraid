@@ -72,6 +72,7 @@ def test_external_pair(client):
     source = '[{"text":"Professor","start":0.5,"end":1.0,"confidence":0.60}]'
     job = client.post(
         "/api/import",
+        data={"estimate": "true"},
         files={
             "file": ("test.flac", (WEB / "sample.flac").read_bytes()),
             "transcript": ("words.json", source.encode()),

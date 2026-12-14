@@ -7,6 +7,7 @@ from collections.abc import Iterable
 from itertools import islice
 
 from .api import _matches
+from .formats import units
 from .risk import token
 
 _UNCLEAR = re.compile(
@@ -42,18 +43,18 @@ def inspect_text(text: str, *, glossary: Iterable[str] = (), limit: int = 100) -
             previous = key
             for m in _UNCLEAR.finditer(line):
                 yield mark("Unclear speech marker", m.start(), m.end())
-            spans = list(re.finditer(r"\S+", line))
-            words = [{"text": m[0], "reasons": [], "suggestions": []} for m in spans]
+            spans = list(units(line))
+            words = [{"text": line[a:b], "reasons": [], "suggestions": []} for a, b in spans]
             if entries:
                 _matches(words, entries)
-            keys = [token(m[0]) for m in spans]
+            keys = [token(w["text"]) for w in words]
             until = 0
             for i, w in enumerate(words):
                 for hint in w["suggestions"]:
                     yield mark(
                         "Glossary alias",
-                        spans[i].start(),
-                        spans[i + hint["words"] - 1].end(),
+                        spans[i][0],
+                        spans[i + hint["words"] - 1][1],
                         hint["text"],
                     )
                 if i < until:
@@ -61,7 +62,7 @@ def inspect_text(text: str, *, glossary: Iterable[str] = (), limit: int = 100) -
                 for size in range(min(6, (len(keys) - i) // 2), 0, -1):
                     if all(keys[i : i + size]) and keys[i : i + size] == keys[i + size : i + 2 * size]:
                         until = i + 2 * size
-                        yield mark("Adjacent repetition", spans[i].start(), spans[until - 1].end())
+                        yield mark("Adjacent repetition", spans[i][0], spans[until - 1][1])
                         break
 
     items = list(islice(prompts(), limit + 1))

@@ -3,6 +3,7 @@
 import os
 import shutil
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from playwright.sync_api import sync_playwright
 
@@ -13,11 +14,27 @@ def main():
         browser = p.chromium.launch(executable_path=shutil.which("chromium"))
         page = browser.new_page(viewport={"width": 1376, "height": 940})
         errors = []
+
+        outside = []
+        page.on(
+            "request",
+            lambda r: (
+                outside.append(1) if urlsplit(r.url).hostname not in (None, "127.0.0.1") else None
+            ),
+        )
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.set_default_timeout(13000)
         page.goto(f"http://127.0.0.1:{port}", wait_until="networkidle")
         if os.getenv("SYLLABRAID_SHOTS"):
             page.screenshot(path="docs/start.png")
+        page.select_option("#model", "base.en")
+        page.select_option("#language", "zh")
+        assert page.input_value("#model") in {"base", "tiny", "turbo"}
+        assert page.input_value("#language") == "zh"
+        assert page.locator("#model option[value=parakeet]").evaluate("(el) => el.disabled")
+        page.click('[data-mode="adaptive"]')
+        assert page.input_value("#language") == "zh"
+        page.select_option("#language", "")
         page.click("#proofImport")
         page.set_input_files(
             "#pairText",
@@ -68,17 +85,24 @@ def main():
         page.keyboard.press("ArrowLeft")
         page.keyboard.press("e")
         assert page.locator("#pEdit").evaluate("(el)=>el===document.activeElement")
-        page.fill("#pEdit", "An edited <b>literal</b> transcript.")
+        page.fill(
+            "#pEdit",
+            "An edited <b>literal</b> transcript. Español Français Köln 中文 日本語 한글 العربية",
+        )
         page.check("#pCorrected")
         page.keyboard.press("Control+Enter")
         page.wait_for_selector("text=1 done")
         page.click("#pSkip")
         page.wait_for_selector("text=1 skipped")
         page.click("#pClose")
-        page.wait_for_selector("text=An edited <b>literal</b> transcript.")
+        page.wait_for_selector(
+            "text=An edited <b>literal</b> transcript. Español Français Köln 中文 日本語 한글 العربية"
+        )
         with page.expect_download() as d:
             page.click("#export")
-        assert "An edited <b>literal</b>" in d.value.path().read_text()
+        assert "Español Français Köln 中文 日本語 한글 العربية" in d.value.path().read_text(
+            encoding="utf-8"
+        )
         page.reload(wait_until="networkidle")
         page.locator(".job").first.click()
         page.click("#theme")
@@ -128,6 +152,7 @@ def main():
         page.wait_for_selector("#cues:has-text('Ordinary')")
         assert not page.locator("#proof").is_visible()
         assert not errors, errors
+        assert not outside
         browser.close()
         print("Demo, playback, revision, edits, export, resume, phone and SRT import passed.")
 

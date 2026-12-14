@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 import shutil
 import subprocess
 import threading
@@ -11,10 +12,10 @@ from concurrent.futures import ThreadPoolExecutor
 from importlib.util import find_spec
 from pathlib import Path
 from typing import Annotated
-from urllib.parse import urlsplit
 
 import psutil
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from filelock import FileLock, Timeout
@@ -22,8 +23,8 @@ from pydantic import ValidationError
 
 from syllabraid_proof.intervals import ExactLimitError
 
-from . import jobs, models, proof
-from .config import Settings
+from . import cloud, jobs, models, proof
+from .config import Settings, languages_for
 from .engine import read, save
 from .exports import FORMATS, export
 
@@ -38,13 +39,23 @@ web = Path(__file__).parent / "web"
 @app.middleware("http")
 async def guard(request: Request, call_next):
     host = request.headers.get("host", "")
-    if host.split(":")[0] not in ("localhost", "127.0.0.1"):
+    if not re.fullmatch(r"(?:localhost|127\.0\.0\.1)(?::\d{1,5})?", host):
         return Response(status_code=403)
     if request.method not in ("GET", "HEAD") and (
         request.headers.get("x-syllabraid") != "1"
-        or urlsplit(request.headers.get("origin", "http://" + host)).netloc != host
+        or request.headers.get("origin", "http://" + host) != "http://" + host
     ):
         return Response(status_code=403)
+    if request.url.path in ("/api/import", "/api/jobs") and request.method == "POST":
+        # Refuse oversized browser uploads before multipart spooling. Local
+        # users with larger media can still stream through the CLI.
+        size = request.headers.get("content-length", "")
+        if not re.fullmatch(r"[0-9]{1,12}", size):
+            return JSONResponse({"detail": "A valid upload length is required."}, 411)
+        if int(size) > 8 * 1024**3:
+            return JSONResponse(
+                {"detail": "Upload exceeds 8 GiB. Use the local CLI for larger files."}, 413
+            )
     response = await call_next(request)
     response.headers.update(
         {
@@ -58,13 +69,19 @@ async def guard(request: Request, call_next):
     return response
 
 
+@app.exception_handler(RequestValidationError)
+async def invalid_input(request, exc):
+    # Never echo a malformed body, a transcript fragment or unknown field.
+    return JSONResponse({"detail": "Invalid request fields. Check types, lengths and ranges."}, 422)
+
+
 @app.exception_handler(ValueError)
 @app.exception_handler(FileNotFoundError)
 async def missing(request, exc):
     return JSONResponse({"detail": "File not found"}, 404)
 
 
-def submit(uid: str, resume: bool = False) -> None:
+def submit(uid: str, resume: bool = False, consent: bool = False) -> None:
     def work():
         try:
             jobs.run(uid)
@@ -81,7 +98,7 @@ def submit(uid: str, resume: bool = False) -> None:
             raise HTTPException(409, "Already queued")
         if resume:
             try:
-                jobs.resume(uid)
+                jobs.resume(uid, consent=consent)
             except (Timeout, ValueError):
                 raise HTTPException(409, "Job busy or finished")
         active.add(uid)
@@ -100,6 +117,7 @@ def gpu_stats() -> str | None:
                 "--format=csv,noheader,nounits",
             ],
             timeout=2,
+            env={k: v for k, v in os.environ.items() if k.upper() != "OPENAI_API_KEY"},
             text=True,
             stderr=subprocess.DEVNULL,
         )
@@ -126,7 +144,8 @@ def status():
         "cpu": psutil.cpu_percent(),
         "ram": psutil.virtual_memory().percent,
         "gpu": gpu_stats(),
-        "key": bool(os.environ.get("OPENAI_API_KEY")),
+        "languages": {n: sorted(languages_for(n)) for n in models.ASR},
+        "key": cloud.enabled(),
         "formats": FORMATS,
         "parakeet": bool(find_spec("onnx_asr")),
         "speakers": bool(find_spec("sherpa_onnx")),
@@ -177,8 +196,8 @@ def cancel(uid: str):
 
 
 @app.post("/api/jobs/{uid}/resume")
-def resume(uid: str):
-    submit(uid, True)
+def resume(uid: str, consent: bool = False):
+    submit(uid, resume=True, consent=consent)
     return {"ok": True}
 
 
@@ -229,7 +248,7 @@ def imported(
     file: Annotated[UploadFile | None, File()] = None,
     glossary: Annotated[str, Form(max_length=90500)] = "",
     seconds: Annotated[float, Form(ge=0, le=86400)] = 60,
-    estimate: Annotated[bool, Form()] = True,
+    estimate: Annotated[bool, Form()] = False,
     method: Annotated[proof.Method, Form()] = "auto",
 ):
     data = transcript.file.read(16 * 1024 * 1024 + 1)

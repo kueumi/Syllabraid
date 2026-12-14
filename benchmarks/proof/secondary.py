@@ -21,7 +21,7 @@ def run():
         p = Path(tmp) / "audio.wav"
         audio.convert(web / "proof.flac", p)
         x = audio.samples(audio.pcm(p))
-        doc = analyze(demo, audio=p)
+        doc = analyze(demo, language="en", audio=p)
     queue = plan(doc, 10)["queue"]
     start = time.process_time()
     decoder = models.load("parakeet", "cpu", "int8", 1)

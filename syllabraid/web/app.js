@@ -158,6 +158,14 @@ const pinned = {
   device: "cpu",
 };
 function setMode(next) {
+  if (
+    next === "adaptive" &&
+    $("language").value &&
+    $("language").value !== "en"
+  ) {
+    toast("Adaptive is English only. Choose English or use another mode.");
+    return;
+  }
   if (next === "adaptive" && !prior) {
     prior = {};
     for (const [k, v] of Object.entries(pinned)) {
@@ -200,10 +208,6 @@ $("modes").onclick = (e) => {
 };
 setMode(mode);
 const lang = new Intl.DisplayNames(["en"], { type: "language" });
-for (const code of "af am ar as az ba be bg bn bo br bs ca cs cy da de el es et eu fa fi fo fr gl gu ha haw he hi hr ht hu hy id is it ja jw ka kk km kn ko la lb ln lo lt lv mg mi mk ml mn mr ms mt my ne nl nn no oc pa pl ps pt ro ru sa sd si sk sl sn so sq sr su sv sw ta te tg th tk tl tr tt uk ur uz vi yi yo zh".split(
-  " ",
-))
-  $("language").add(new Option(lang.of(code), code));
 for (let i = 1; i <= 20; i++)
   $("speakers").add(new Option(i + " speaker" + (i > 1 ? "s" : ""), i));
 for (const [id, n] of Object.entries(names))
@@ -280,12 +284,49 @@ function required() {
 }
 function hint() {
   if (!data) return;
+  const language = $("language").value;
+  const compatible = (n) =>
+    !n || !language || data.languages[n].includes(language);
+  for (const id of ["model", "second"]) {
+    for (const option of $(id).options)
+      option.disabled = !compatible(option.value);
+    if (!compatible($(id).value)) {
+      const choices = [
+        "base",
+        "tiny",
+        "turbo",
+        "small",
+        "medium",
+        "large-v3",
+      ].filter(compatible);
+      $(id).value =
+        id === "second"
+          ? ""
+          : choices.find((n) => data.models[n]) || choices[0];
+      toast(
+        id === "second"
+          ? "Incompatible second model cleared."
+          : "Compatible model selected: " + names[$(id).value],
+      );
+    }
+  }
+  if ($("second").value === $("model").value && mode !== "adaptive")
+    $("second").value = "";
+  $("languageNote").textContent =
+    $("model").value === "base.en"
+      ? "English only. Language detection is unavailable."
+      : $("model").value === "parakeet"
+        ? "Parakeet recognizes 25 languages automatically. Selection declares the language for review, without forcing recognition."
+        : language && language !== "en"
+          ? "Experimental review uses timing and confidence cues. English cleanup is off."
+          : "";
+  $("languageNote").hidden = !$("languageNote").textContent;
   const missing = required().filter((n) => !data.models[n]);
   const installing = missing.some((n) => data.downloads[n] === "installing");
   const cost = +$("budget").value * files.length;
   $("key").textContent = data.key
     ? "Server key available. Clips are sent only for disagreements."
-    : "Set OPENAI_API_KEY before starting the app to enable verification.";
+    : "Disabled. Start locally with SYLLABRAID_ENABLE_CLOUD=1 and your own OPENAI_API_KEY.";
   $("estimate").textContent =
     `Batch limit $​${cost.toFixed(2)} · About $0.01 per minute of submitted audio plus prompt and response tokens. Reservations can be higher.`;
   $("hint").innerHTML = missing.length
@@ -303,9 +344,9 @@ function hint() {
         : "Transcribe" +
           (files.length > 1 ? " " + files.length + " files" : "")) +
     icon("arrow-right");
-  $("start").disabled = busy || installing;
+  $("start").disabled = busy || installing || (mode === "hybrid" && !data.key);
 }
-for (const id of ["model", "second", "speakers", "budget"])
+for (const id of ["model", "language", "second", "speakers", "budget"])
   $(id).oninput = hint;
 async function install(name) {
   if (["parakeet", "speakers"].includes(name) && !data[name])
@@ -447,6 +488,9 @@ $("dialog").onclose = () => (modal = "");
 async function refresh() {
   const prev = data;
   data = await api("status");
+  if (!prev)
+    for (const code of data.languages.turbo)
+      if (code !== "en") $("language").add(new Option(lang.of(code), code));
   if (!prev && !data.models.base && mode !== "adaptive") {
     const n = Object.keys(names).find(
       (k) => k !== "speakers" && k !== "parakeet" && data.models[k],
@@ -497,7 +541,10 @@ async function showJob() {
         )
       )
         return;
-      await api(path + (running ? "/cancel" : "/resume"), { method: "POST" });
+      const consent = j.settings.mode === "hybrid" ? "?consent=true" : "";
+      await api(path + (running ? "/cancel" : "/resume" + consent), {
+        method: "POST",
+      });
       await refresh();
     };
     $("delete").hidden = running;
@@ -624,7 +671,7 @@ function transcript(doc, path, banner) {
           )
           .join("")
       : esc(seg.text);
-    return `<div class="cue" id="s${i}"><button class="at" data-time="${seg.start}">${clock(seg.start).replace(/^00:/, "")}</button><div class="copy"><b>${esc(seg.speaker)} ${seg.edited ? "Edited" : !original ? "Cleaned" : ""}</b>${html}</div><button aria-label="Edit cue" data-edit="${i}">${icon("pencil")}</button></div>`;
+    return `<div class="cue" id="s${i}"><button class="at" data-time="${seg.start}">${clock(seg.start).replace(/^00:/, "")}</button><div class="copy" dir="auto"><b>${esc(seg.speaker)} ${seg.edited ? "Edited" : !original ? "Cleaned" : ""}</b>${html}</div><button aria-label="Edit cue" data-edit="${i}">${icon("pencil")}</button></div>`;
   }
   $("cues").innerHTML =
     segments.map((s, i) => draw(i)).join("") ||
@@ -739,7 +786,7 @@ function transcript(doc, path, banner) {
       dirty = true;
       const cue = $("s" + edit);
       cue.querySelector(".copy").innerHTML =
-        '<textarea id="edit" aria-label="Cue text" maxlength="10000"></textarea>';
+        '<textarea dir="auto" id="edit" aria-label="Cue text" maxlength="10000"></textarea>';
       $("edit").value = segments[edit].text;
       $("edit").focus();
       target.outerHTML = `<button aria-label="Save cue" data-save="${edit}">${icon("check")}</button>`;

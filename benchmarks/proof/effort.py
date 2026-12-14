@@ -24,7 +24,9 @@ from .study import cues, group_segments, seconds
 def replay(root, item):
     uid = item["id"]
     raw = read(root / "decodes" / (uid + "-" + item["model"] + ".json"))
-    doc = analyze(raw["words"], audio=root / "prepared" / (uid + ".wav"), duration=item["seconds"])
+    doc = analyze(
+        raw["words"], language="en", audio=root / "prepared" / (uid + ".wav"), duration=item["seconds"]
+    )
     words = doc["words"]
     spans = grid(words, doc["duration"])
     groups = group_segments(words, raw["segments"])

@@ -130,10 +130,10 @@ def seconds(blocks):
 def evaluate(item, model, ref, src, other, path):
     duration = item["seconds"]
     start = time.process_time()
-    doc = analyze(src["words"], duration=duration, audio=path)
+    doc = analyze(src["words"], language="en", duration=duration, audio=path)
     feature_time = time.process_time() - start
     start = time.process_time()
-    text = analyze(src["words"], duration=duration)
+    text = analyze(src["words"], language="en", duration=duration)
     text_time = time.process_time() - start
     words = doc["words"]
     groups = group_segments(words, src["segments"])

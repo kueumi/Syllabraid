@@ -42,7 +42,7 @@ def run():
     with tempfile.TemporaryDirectory() as tmp:
         p = Path(tmp) / "demo.wav"
         audio.convert(base / "proof.flac", p)
-        doc = analyze(engine.read(base / "proof.json"), audio=p)
+        doc = analyze(engine.read(base / "proof.json"), language="en", audio=p)
         x = audio.samples(audio.pcm(p))
         del p
     draft = doc["words"]

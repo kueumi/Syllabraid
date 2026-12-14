@@ -20,7 +20,7 @@ def test_mixed_whisper_jsonl(tmp_path):
     path = tmp_path / "speech.jsonl"
     path.write_text("\n".join(json.dumps(s) for s in segments), encoding="utf-8-sig")
     assert load(path) == parse({"segments": segments, "text": " a cue"})
-    assert analyze(load(path))["quality"]["estimated_words"] == 1
+    assert analyze(load(path), language="en")["quality"]["estimated_words"] == 1
     assert parse([segments[0], Word("b", 1, 2)])[1]["text"] == "b"
 
 

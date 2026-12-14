@@ -90,7 +90,7 @@ def test_shared_context_beats_greedy_and_large_fallback():
     ],
 )
 def test_formats(source):
-    w = analyze(source)["words"][0]
+    w = analyze(source, language="en")["words"][0]
     assert w["confidence"] == 0.4 and w["text"] == "test"
     assert w["emitted"] == pytest.approx(w["substitution"] + w["insertion"])
     assert 0 < w["emitted"] < 1 and 0 < w["deletion"] < 1

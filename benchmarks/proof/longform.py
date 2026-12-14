@@ -31,7 +31,7 @@ def run(source: Path, folder: Path):
             f.setparams((1, 2, 16000, 0, "NONE", ""))
             f.writeframes(raw.tobytes())
         start = time.process_time()
-        doc = analyze(data, audio=path)
+        doc = analyze(data, language="en", audio=path)
         elapsed = time.process_time() - start
     results = {
         "duration": doc["duration"],

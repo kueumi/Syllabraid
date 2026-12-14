@@ -79,6 +79,7 @@ def run(args):
         duration=args.duration,
         alternative=args.alternative.read_bytes() if args.alternative else None,
         estimate=not args.unfitted,
+        language="en" if args.demo else args.language,
         glossary=glossary,
     )
     result = plan(
@@ -127,6 +128,9 @@ def main():
         choices=["auto", "exact", "greedy"],
         default="auto",
         help="Auto falls back to greedy above the cell limit. Exact maximizes estimated coverage and stops above the limit.",
+    )
+    p.add_argument(
+        "--language", help="Declare the transcript language. Only en enables English estimates."
     )
     p.add_argument("--unfitted", action="store_true", help="Disable English risk estimates")
     p.add_argument("--limit", type=int, default=100, help="Maximum untimed prompts")

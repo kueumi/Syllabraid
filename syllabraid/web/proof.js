@@ -97,7 +97,7 @@ function drawClip() {
   const hint = clip.suggestions.map((s) => esc(s.text)).join(" · ");
   const original = clip.original
     .map((w, i) => (i === clip.highlight ? `<mark>${esc(w)}</mark>` : esc(w)))
-    .join(" ");
+    .join("");
   const labels = clip.reasons.filter(
     (r) => r !== "Elevated word risk" || clip.emitted == null,
   );
@@ -105,7 +105,7 @@ function drawClip() {
     labels.unshift(Math.round(100 * clip.emitted) + "% est. word risk");
   root.innerHTML = `<div class="pBetween"><span class="pOver" role="status">Passage ${at + 1} of ${q.length} · ${shortTime(clip.start)}</span>
  <div class="pArrows"><button id="pPrev" aria-label="Previous passage" ${!at ? "disabled" : ""}>${icon("arrow-left")}</button><button id="pNext" aria-label="Next passage" ${at + 1 >= q.length ? "disabled" : ""}>${icon("arrow-right")}</button></div></div>
- <h3 class="pPhrase" tabindex="-1" id="pPhrase">${original}</h3>
+ <h3 class="pPhrase" dir="auto" tabindex="-1" id="pPhrase">${original}</h3>
  <div class="pTags">${labels.map((t) => `<span>${esc(t)}</span>`).join("")}</div>
  ${hint ? `<div class="pHint">${icon("book-open")} <span>Check glossary spelling · <b>${hint}</b></span></div>` : ""}
  <div class="pListen"><button id="pPlay">${icon("play")}Replay</button><progress id="pElapsed" max="1" value="0" aria-label="Audio playback"></progress><span>${clip.seconds.toFixed(1)}s</span><button id="pExtra" title="Replay with two extra seconds on each side">More context</button></div>
@@ -117,6 +117,7 @@ function drawClip() {
  <div class="pKeys"><span><kbd>R</kbd> Replay</span><span><kbd>E</kbd> Edit</span><span><kbd>←</kbd> <kbd>→</kbd> Navigate</span><span><kbd>Ctrl ↵</kbd> Save</span></div>`;
   for (let i = clip.first; i <= clip.last; i++) {
     const el = document.createElement("textarea");
+    el.dir = "auto";
     el.value = segments[i].text;
     el.dataset.index = i;
     el.maxLength = 10000;

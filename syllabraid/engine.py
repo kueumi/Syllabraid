@@ -11,7 +11,7 @@ import numpy as np
 
 from . import adaptive, audio, models, review, routing
 from .cloud import Astra, Verifier
-from .config import PARAKEET_LANGUAGES, Hypothesis, Settings
+from .config import Hypothesis, Settings, languages_for
 from .consensus import finish, mark, reconcile, retry
 from .speakers import label
 
@@ -72,9 +72,12 @@ def infer(x: np.ndarray, s: Settings, cancel: Callable[[], None], decoders=None)
     hypotheses = [first]
     if s.mode == "offline" or s.mode in ("accurate", "hybrid") and retry(first, s.threshold):
         cancel()
-        if first.language and (
-            (s.second == "parakeet" and first.language not in PARAKEET_LANGUAGES)
-            or (s.second == "base.en" and first.language != "en")
+        language = s.language or first.language
+        codes = languages_for(s.second) if s.second else None
+        # An automatic Parakeet decode has no language ID in this adapter.
+        if codes is not None and (
+            (language and language not in codes)
+            or (not language and s.second in ("base.en", "parakeet"))
         ):
             return hypotheses
         second = decode(s.second or s.model, 5 if s.second else 1, first.language)
@@ -177,6 +180,13 @@ def process(
                     "offset": offset,
                     "end": right / audio.RATE,
                     "language": hyps[0].language or hyps[-1].language,
+                    "language_source": "declared"
+                    if s.language
+                    else "fixed"
+                    if s.model == "base.en"
+                    else "detected"
+                    if hyps[0].language or hyps[-1].language
+                    else "unknown",
                     "candidates": [asdict(h) for h in hyps],
                     "decisions": decisions,
                     "cloud": report,
@@ -199,10 +209,14 @@ def process(
     turns = label(raw, words, s.speakers, cancel)
     review.anomalies(words, raw)
     matches = review.terminology(words, s.glossary)
-    segments = cues(words, s.clean)
+    reported = {r.get("language") for r in audit}
+    english = reported == {"en"} and s.language in (None, "en")
+    clean = s.clean and english
+    segments = cues(words, clean)
     return {
         "duration": len(raw) / audio.RATE,
-        "settings": s.model_dump(),
+        "settings": {**s.model_dump(), "clean": clean},
+        "cleanup_requested": s.clean,
         "segments": segments,
         "schema_version": "1.1",
         "allocation": allocation,

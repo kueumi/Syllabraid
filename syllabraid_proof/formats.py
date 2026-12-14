@@ -8,6 +8,7 @@ import io
 import json
 import math
 import re
+import unicodedata
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -45,6 +46,33 @@ def _time_value(value: object) -> float:
     if isinstance(value, bool):
         raise TypeError
     return float(value)
+
+
+_CJK = re.compile(
+    r"[\u3041-\u30ff\u31f0-\u31ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff66-\uff9d\U00020000-\U000323af]"
+)
+
+
+def units(text: str, split_cjk: bool = True):
+    """Yield character offsets. Keep marks and punctuation attached, never infer linguistic words."""
+    for m in re.finditer(r"\S+", text):
+        start = m.start()
+        if split_cjk and _CJK.search(m[0]):
+            previous = None
+            for i in range(start, m.end()):
+                ch = text[i]
+                if unicodedata.category(ch)[0] in ("M", "P") or ch in "ﾞﾟ":
+                    continue
+                cjk = bool(_CJK.fullmatch(ch))
+                if previous is not None and (cjk or previous):
+                    yield start, i
+                    start = i
+                previous = cjk
+        yield start, m.end()
+
+
+def combine(words):
+    return "".join(("" if w.get("join_left") else " ") + w["text"] for w in words).strip()
 
 
 def _subtitles(text: str):
@@ -115,6 +143,7 @@ def parse(data: object, fmt: str = "auto", *, max_words: int | None = None) -> l
     if isinstance(data, bytes):
         data = data.decode("utf-8-sig")
     coarse = False
+    language = None
     try:
         if isinstance(data, str):
             data = data.lstrip("\ufeff").strip()
@@ -133,9 +162,18 @@ def parse(data: object, fmt: str = "auto", *, max_words: int | None = None) -> l
                 if not rows:
                     raise ValueError("Expected CSV rows with start, end and word or text")
             else:
-                rows, coarse = _extract(json.loads(data))
+                data = json.loads(data)
+                rows, coarse = _extract(data)
         else:
             rows, coarse = _extract(list(data) if isinstance(data, tuple) else data)
+        if isinstance(data, dict):
+            language = data.get("language") or (data.get("settings") or {}).get("language")
+            if data.get("audit"):
+                langs = {row.get("language") for row in data["audit"]}
+                if langs != {"en"}:
+                    language = "und"
+                elif not language:
+                    language = "en"
         result = []
         for index, raw in enumerate(rows):
             obj = asdict(raw) if isinstance(raw, Word) else raw
@@ -172,11 +210,26 @@ def parse(data: object, fmt: str = "auto", *, max_words: int | None = None) -> l
                     raise ValueError(f"Invalid confidence at row {index}") from None
                 if not 0 <= value <= 1:
                     raise ValueError(f"Confidence outside [0, 1] at row {index}")
-            parts = text.split()
+            # Preserve a provider's real word timestamps. Split only cue-like text.
+            split = coarse or (
+                "text" in obj
+                and value is None
+                and "word" not in obj
+                and "source_index" not in obj
+                and not isinstance(raw, Word)
+            )
+            parts = list(units(text, split))
+            declared = obj.get("language") or language
+            if language and language != "en":
+                declared = language
             if max_words is not None and len(result) + len(parts) > max_words:
                 raise ValueError("Transcript exceeds word limit")
             estimated = coarse or len(parts) > 1 or bool(obj.get("approximate"))
-            for j, part in enumerate(parts):
+            for j, (left, right) in enumerate(parts):
+                part = text[left:right]
+                join_left = (left == parts[j - 1][1]) if j else obj.get("join_left")
+                if join_left is None and result and not left and not coarse:
+                    join_left = bool(_CJK.search(part) or _CJK.search(result[-1]["text"]))
                 start = a + (b - a) * j / len(parts)
                 end = a + (b - a) * (j + 1) / len(parts)
                 if result and end + 1e-7 < result[-1]["end"]:
@@ -191,10 +244,12 @@ def parse(data: object, fmt: str = "auto", *, max_words: int | None = None) -> l
                         "confidence": value,
                         "approximate": estimated,
                         "source_index": index,
+                        **({"language": declared} if isinstance(declared, str) else {}),
+                        **({"join_left": bool(join_left)} if join_left is not None else {}),
                     }
                 )
         return result
-    except (TypeError, KeyError, IndexError, AttributeError, OverflowError) as exc:
+    except (TypeError, KeyError, IndexError, AttributeError, OverflowError, RecursionError) as exc:
         raise ValueError("Expected text and finite start and end times on each word or cue") from exc
 
 

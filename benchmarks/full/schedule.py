@@ -73,7 +73,7 @@ def replay(root: Path, uid: str, model: str):
     docs = {}
     for key, audio in [("text", None), ("wave", root / (uid + ".wav"))]:
         doc, meta[key] = measure(
-            lambda audio=audio: analyze(source["words"], duration=duration, audio=audio)
+            lambda audio=audio: analyze(source["words"], language="en", duration=duration, audio=audio)
         )
         docs[key] = doc
         for p in BUDGETS:
