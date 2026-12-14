@@ -1,0 +1,10 @@
+# Publishing, dependency, build and installer changes need maintainer review.
+/.github/ @kueumi
+/pyproject.toml @kueumi
+/syllabraid_proof/pyproject.toml @kueumi
+/uv.lock @kueumi
+/MANIFEST.in @kueumi
+/tools/build_release.py @kueumi
+/tools/check_install.py @kueumi
+/Start*Syllabraid.* @kueumi
+/SECURITY.md @kueumi

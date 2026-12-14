@@ -1,0 +1,96 @@
+name: Publish verified RC1 files to PyPI
+
+# One explicit, owner-approved dispatch per project. No build or checkout in this job.
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: "Publish Proof first, then the application"
+        type: choice
+        options: [syllabraid-proof, syllabraid]
+        required: true
+
+permissions: {}
+concurrency:
+  group: syllabraid-rc1-publication
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: >-
+      github.repository == 'kueumi/Syllabraid' &&
+      github.actor_id == '277862287' &&
+      github.triggering_actor == 'kueumi' &&
+      github.ref == 'refs/heads/main' && github.ref_protected &&
+      (inputs.project == 'syllabraid-proof' || inputs.project == 'syllabraid')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+    environment:
+      name: ${{ inputs.project == 'syllabraid-proof' && 'pypi-proof' || 'pypi-app' }}
+      url: https://pypi.org/project/${{ inputs.project }}/0.4.0rc1/
+    steps:
+      - name: Validate the public beta tag and exact distribution bytes
+        env:
+          PROJECT: ${{ inputs.project }}
+        shell: python
+        run: |
+          import hashlib
+          import json
+          import os
+          import pathlib
+          import urllib.error
+          import urllib.request
+
+          repo = "kueumi/Syllabraid"
+          tag = "v0.4.0-rc.1-public-beta"
+          commit = "a4db0406d0876abc0517ac8765adc53ecc30637c"
+          expected = {
+              "syllabraid-proof": {
+                  "syllabraid_proof-0.4.0rc1-py3-none-any.whl": "00e294af0f52c4a88ac045ad6cb49fa67117e30ff42cb8f6b596934a0b465405",
+                  "syllabraid_proof-0.4.0rc1.tar.gz": "fabe56fb4e2d8eaa338f1b0795f84cb71bd31619e398f76e3cf26ccc38428de1",
+              },
+              "syllabraid": {
+                  "syllabraid-0.4.0rc1-py3-none-any.whl": "33cece662dedd7bf006626694f8ca817f8eb7902d7467348287983eeda8c8d4e",
+                  "syllabraid-0.4.0rc1.tar.gz": "7bf06ad5df13f48d36ca8e16e12150d7c089539d396033ce6f4330138e794116",
+              },
+          }
+
+          def get(url):
+              with urllib.request.urlopen(url, timeout=30) as response:
+                  return response.read(8 * 1024 * 1024)
+
+          project = os.environ["PROJECT"]
+          files = expected[project]
+          api = f"https://api.github.com/repos/{repo}"
+          if json.loads(get(f"{api}/commits/{tag}"))["sha"] != commit:
+              raise SystemExit("Unexpected tag target")
+          release = json.loads(get(f"{api}/releases/tags/{tag}"))
+          if release["draft"] or not release["prerelease"] or release["tag_name"] != tag:
+              raise SystemExit("Expected the published RC1 prerelease")
+          if project == "syllabraid":
+              proof = json.loads(get("https://pypi.org/pypi/syllabraid-proof/0.4.0rc1/json"))
+              hashes = {f["filename"]: f["digests"]["sha256"] for f in proof["urls"] if not f["yanked"]}
+              if hashes != expected["syllabraid-proof"]:
+                  raise SystemExit("Publish and verify Proof before the application")
+          try:
+              get(f"https://pypi.org/pypi/{project}/json")
+          except urllib.error.HTTPError as exc:
+              if exc.code != 404:
+                  raise
+          else:
+              raise SystemExit("Project already exists. Stop for ownership and version review.")
+
+          dest = pathlib.Path("dist")
+          dest.mkdir()
+          for name, sha in files.items():
+              payload = get(f"https://github.com/{repo}/releases/download/{tag}/{name}")
+              if hashlib.sha256(payload).hexdigest() != sha:
+                  raise SystemExit(f"Refusing unexpected bytes for {name}")
+              (dest / name).write_bytes(payload)
+      - name: Publish with PyPI Trusted Publishing
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086  # v1.14.3
+        with:
+          packages-dir: dist/
+          attestations: true
+          skip-existing: false
