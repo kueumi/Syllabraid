@@ -1,0 +1,160 @@
+"""Local transcript import. All times are seconds. No ASR runtimes are imported here."""
+
+from __future__ import annotations
+
+import csv
+import html
+import io
+import json
+import math
+import re
+from dataclasses import asdict, dataclass
+from pathlib import Path
+
+
+@dataclass(frozen=True)
+class Word:
+    text: str
+    start: float
+    end: float
+    confidence: float | None = None
+
+
+def _seconds(value: object) -> float:
+    if isinstance(value, dict):
+        return float(value.get("seconds", 0)) + 1e-9 * int(value.get("nanos", 0))
+    if isinstance(value, str):
+        parts = value.strip().removesuffix("s").replace(",", ".").split(":")
+        if len(parts) > 3:
+            raise ValueError("Invalid time")
+        total = 0.0
+        for part in parts:
+            total = total * 60 + float(part)
+        return total
+    return float(value)
+
+
+def _subtitles(text: str):
+    for block in re.split(r"\n\s*\n", text.replace("\r", "")):
+        lines = block.strip().splitlines()
+        if not lines or lines[0].startswith(("NOTE", "STYLE", "REGION")):
+            continue
+        for i, line in enumerate(lines):
+            if "-->" in line:
+                a, b = line.split("-->", 1)
+                copy = html.unescape(re.sub(r"<[^>]*>", "", " ".join(lines[i + 1 :])))
+                if copy.strip():
+                    yield {"start": a.strip(), "end": b.strip().split()[0], "text": copy}
+                break
+
+
+def _extract(item: object) -> tuple[list, bool]:
+    if isinstance(item, list):
+        if any(isinstance(x, dict) and x.get("words") for x in item):
+            return [w for seg in item for w in (seg.get("words") or [seg])], False
+        return item, False
+    if not isinstance(item, dict):
+        raise TypeError("Supply a list of words or a transcript object")
+    if "results" in item and isinstance(item["results"], dict) and "channels" in item["results"]:
+        return _extract(item["results"]["channels"][0]["alternatives"][0])
+    if isinstance(item.get("results"), list):
+        return [w for r in item["results"] for w in r["alternatives"][0]["words"]], False
+    for key in ("words", "word_segments", "result"):
+        if item.get(key):
+            return item[key], False
+    if item.get("segments"):
+        segments = item["segments"]
+        if any(s.get("words") for s in segments):
+            return _extract(segments)
+        return segments, True
+    if "chunks" in item:
+        return item["chunks"], False
+    if "words" in item or "segments" in item:
+        return [], False
+    raise ValueError("Expected words, segments, chunks, or recognition results")
+
+
+def parse(data: object, fmt: str = "auto") -> list[dict]:
+    """Accept Word objects, JSON-compatible data, or UTF-8 JSON, CSV, SRT and WebVTT text."""
+    fmt = fmt.lower().lstrip(".")
+    if fmt not in {"auto", "json", "csv", "srt", "vtt"}:
+        raise ValueError("Unsupported transcript format")
+    if isinstance(data, bytes):
+        data = data.decode("utf-8-sig")
+    coarse = False
+    try:
+        if isinstance(data, str):
+            data = data.lstrip("\ufeff").strip()
+            if fmt == "auto":
+                fmt = "json" if data.startswith(("[", "{")) else "vtt" if "-->" in data else "csv"
+            if fmt in ("srt", "vtt"):
+                rows = list(_subtitles(data))
+                coarse = True
+                if not rows:
+                    raise ValueError("No timed subtitle cues")
+            elif fmt == "csv":
+                rows = list(csv.DictReader(io.StringIO(data)))
+                if not rows:
+                    raise ValueError("Expected CSV rows with start, end and word or text")
+            else:
+                rows, coarse = _extract(json.loads(data))
+        else:
+            rows, coarse = _extract(list(data) if isinstance(data, tuple) else data)
+        result = []
+        for index, raw in enumerate(rows):
+            obj = asdict(raw) if isinstance(raw, Word) else raw
+            if not isinstance(obj, dict):
+                raise TypeError(f"Invalid word {index}")
+            text = obj.get("punctuated_word") or obj.get("word") or obj.get("text")
+            if not isinstance(text, str) or not text.strip() or len(text) > 30000:
+                raise ValueError(f"Invalid text at row {index}")
+            if "timestamp" in obj:
+                a, b = map(_seconds, obj["timestamp"])
+            else:
+                a = _seconds(obj.get("start", obj.get("startTime")))
+                b = _seconds(obj.get("end", obj.get("endTime")))
+            if not math.isfinite(a + b) or a < 0 or b < a:
+                raise ValueError(f"Invalid times at row {index}")
+            if result and a + 1e-7 < result[-1]["start"]:
+                raise ValueError(
+                    "Use chronological non-overlapping tracks. Split overlapping captions first."
+                )
+            value = next(
+                (
+                    obj[k]
+                    for k in ("confidence", "probability", "conf", "score")
+                    if obj.get(k) not in (None, "")
+                ),
+                None,
+            )
+            if value is not None:
+                value = float(value)
+                if not 0 <= value <= 1:
+                    raise ValueError(f"Confidence outside [0, 1] at row {index}")
+            parts = text.split()
+            estimated = coarse or len(parts) > 1 or bool(obj.get("approximate"))
+            for j, part in enumerate(parts):
+                start = a + (b - a) * j / len(parts)
+                end = a + (b - a) * (j + 1) / len(parts)
+                if result and end + 1e-7 < result[-1]["end"]:
+                    raise ValueError(
+                        "Nested timing spans are unsupported. Import each speaker separately."
+                    )
+                result.append(
+                    {
+                        "text": part,
+                        "start": start,
+                        "end": end,
+                        "confidence": value,
+                        "approximate": estimated,
+                        "source_index": index,
+                    }
+                )
+        return result
+    except (TypeError, KeyError, IndexError, AttributeError, OverflowError) as exc:
+        raise ValueError("Expected text and finite start and end times on each word or cue") from exc
+
+
+def load(path: str | Path, fmt: str = "auto") -> list[dict]:
+    """Only this explicit path function reads transcript files. parse treats strings as text."""
+    return parse(Path(path).read_bytes(), fmt)
