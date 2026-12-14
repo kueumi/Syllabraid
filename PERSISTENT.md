@@ -12,7 +12,7 @@ On the four-core CPU, cache Tiny greedy and Parakeet int8 outputs once for count
 
 Proposed objective minimize expected word edits plus compute price times predicted CPU seconds. Compare one-shot acoustic routing, confidence-triggered escalation and full re-decoding. Fit word and window error probabilities, measure calibration and error discovery. Preserve negative results. Use pinned 0.1 records for external baseline context, never mix denominators. Upcoming work includes fitting, replay studies, API/CLI/UI integration, tests, docs and packaging.
 
-Study input prepared via python -m benchmarks.panel /tmp/LibriSpeech > runs/panel.jsonl, then benchmarks.capture with OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 and four shards. Pilot on 85 training clips found 330 Tiny vs 102 Parakeet errors. Estimated cost slopes differed sharply, Tiny had a larger fixed cost and Parakeet was especially attractive on short windows. Fit costs on all development examples instead of hard-coding the crossover. Cache outputs privately, freeze models before inspecting the test portion.
+Study input prepared via python -m benchmarks.panel data/LibriSpeech > runs/panel.jsonl, then benchmarks.capture with OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 and four shards. Pilot on 85 training clips found 330 Tiny vs 102 Parakeet errors. Estimated cost slopes differed sharply, Tiny had a larger fixed cost and Parakeet was especially attractive on short windows. Fit costs on all development examples instead of hard-coding the crossover. Cache outputs privately, freeze models before inspecting the test portion.
 
 ### Profile freeze
 
@@ -123,7 +123,7 @@ Next steps are actual consented timing, checking the value of deliberate context
 
 ### Release verification · 0.3.0
 
-From the activated checkout run uv sync --locked --all-extras, then SYLLABRAID_REAL=1 pytest -q, ruff check . and ruff format --check . with the indicated models installed. Latest Linux x86-64 Python 3.12.14 run passed 108 tests and both Playwright workflows, including ordinary import without auto-opening review. Rebuilt all 0.2 and 0.3 generated reports with the recorded metrics, with no differences. Verified fresh installs for both alternative wheels, model-free demo on the main wheel, six exports and the standalone console entry point. No native Windows or macOS run, GPU, real cloud verification, assistive technology or human study. No payment, outreach or publication. Source and two alternative wheel builds only. The cloud workspace service uses /workspace/start-syllabraid.sh --no-browser on loopback and six local models. No user jobs needed for UI smoke tests.
+From the activated checkout run uv sync --locked --all-extras, then SYLLABRAID_REAL=1 pytest -q, ruff check . and ruff format --check . with the indicated models installed. Latest Linux x86-64 Python 3.12.14 run passed 108 tests and both Playwright workflows, including ordinary import without auto-opening review. Rebuilt all 0.2 and 0.3 generated reports with the recorded metrics, with no differences. Verified fresh installs for both alternative wheels, model-free demo on the main wheel, six exports and the standalone console entry point. No native Windows or macOS run, GPU, real cloud verification, assistive technology or human study. No payment, outreach or publication. Source and two alternative wheel builds only. The cloud service was configured for loopback with six local models. No user jobs needed for UI smoke tests.
 
 Use docs/PROOF-RESULTS.md for conclusions, docs/PROOF-STUDY.md for replication, docs/PROOF-MATH.md for assumptions and proof, and syllabraid_proof/README.md for integration. Release artifacts are built outside the Git tree. The pilot kit is separate and requires informed consent, an appropriate review process and adjudicated references before use. Retain original numerical records and all caveats in subsequent comparisons.
 
@@ -138,3 +138,7 @@ Design frozen at 0212f64. Four independent source IDs prepared. Decode without r
 ### Scoring freeze
 
 Synthetic 120 s replay passed independent label, budget, reference completeness and pairing checks. Freeze full-recording scoring and technical lexicon in this commit, before looking at measured outputs. Capture still running. Separate reference-free scheduling from evaluation. Report only source-level numerical measurements.
+
+### Proof-first workflow
+
+Import Whisper JSON/JSONL, whisper.cpp cue offsets, captions, CSV and text without a decoder. Untimed input returns line prompts only. The editor uses transcript-only estimates and cached queues keyed by library version and atomic transcript revision. Import with no audio returns a transient checklist, with no saved job. Optional start costs, glossary and English estimate controls. New Chromium checks passed on Linux for the immediate demo, plain and timed checklists, glossary display, playback, edited TXT, resume and mobile imports, followed by all three local ASR smoke paths. Existing tests needed the ordinary playback checkbox selected *after* pairing an audio file.

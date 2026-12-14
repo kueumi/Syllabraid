@@ -107,7 +107,7 @@ def _extract(item: object) -> tuple[list, bool]:
     raise ValueError("Expected words, segments, chunks, or recognition results")
 
 
-def parse(data: object, fmt: str = "auto") -> list[dict]:
+def parse(data: object, fmt: str = "auto", *, max_words: int | None = None) -> list[dict]:
     """Accept Word objects, JSON-compatible data, or UTF-8 JSON, CSV, SRT and WebVTT text."""
     fmt = fmt.lower().lstrip(".")
     if fmt not in {"auto", "json", "jsonl", "csv", "srt", "vtt"}:
@@ -173,6 +173,8 @@ def parse(data: object, fmt: str = "auto") -> list[dict]:
                 if not 0 <= value <= 1:
                     raise ValueError(f"Confidence outside [0, 1] at row {index}")
             parts = text.split()
+            if max_words is not None and len(result) + len(parts) > max_words:
+                raise ValueError("Transcript exceeds word limit")
             estimated = coarse or len(parts) > 1 or bool(obj.get("approximate"))
             for j, part in enumerate(parts):
                 start = a + (b - a) * j / len(parts)

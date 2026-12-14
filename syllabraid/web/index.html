@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Syllabraid · Local transcription</title>
+    <title>Syllabraid · Offline transcript review</title>
     <link rel="icon" href="logo.svg" />
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="proof.css" />
@@ -71,11 +71,26 @@
       <main>
         <section id="create">
           <div class="intro">
-            <h1>New transcript</h1>
+            <h1>Review a transcript</h1>
             <span id="privacy"
               ><i data-icon="shield-check"></i>Local processing</span
             >
           </div>
+          <div class="reviewStart">
+            <div>
+              <h2>Find passages worth a second listen</h2>
+              <p>
+                Bring a draft and set a time budget. No model download needed.
+              </p>
+            </div>
+            <button class="primary" id="proofImport">
+              <i data-icon="file-text"></i>Import transcript
+            </button>
+            <button id="proofDemo">
+              <i data-icon="headphones"></i>Try the demo
+            </button>
+          </div>
+          <h2 class="recordTitle">Transcribe a recording</h2>
           <div id="drop">
             <input
               id="pick"
@@ -96,12 +111,6 @@
             <button id="sample">
               <i data-icon="circle-play"></i>Try a sample recording</button
             ><span>6 sec</span>
-            <button id="proofDemo">
-              <i data-icon="headphones"></i>Try proofreading
-            </button>
-            <button id="proofImport">
-              <i data-icon="file-text"></i>Import transcript
-            </button>
           </div>
           <div class="rowtitle"><h2>Transcription mode</h2></div>
           <div id="modes" role="group" aria-label="Transcription mode"></div>
@@ -289,29 +298,50 @@
           </button>
         </div>
         <p>
-          Pair an existing transcript with its recording. Files stay on this
-          computer. No model required.
+          Files stay on this computer. Add the audio for playback, editing and
+          saved progress, or use the transcript alone for a temporary checklist.
         </p>
         <label
-          >Audio or video<input
+          >Transcript<input
             type="file"
             required
+            id="pairText"
+            name="transcript"
+            accept=".json,.jsonl,.csv,.srt,.vtt,.txt"
+        /></label>
+        <small
+          >Whisper JSON with word confidence gives the most detail. SRT and VTT
+          use approximate word times. Plain TXT gets line prompts.</small
+        >
+        <label id="pairAudioLabel"
+          >Audio or video (optional)<input
+            id="pairAudio"
+            type="file"
             name="file"
             accept="audio/*,video/*,.mp4,.webm,.m4a,.wav,.flac,.mp3"
         /></label>
-        <label
-          >Timed transcript<input
-            type="file"
+        <label id="pairLimit"
+          >Listening budget in seconds<input
+            name="seconds"
+            type="number"
+            min="0"
+            step="0.1"
+            value="60"
+            max="86400"
             required
-            name="transcript"
-            accept=".json,.csv,.srt,.vtt"
         /></label>
-        <small
-          >Use word timestamps and confidence in JSON or CSV for best results.
-          SRT and VTT cues get approximate word times. Use one speaker track at
-          a time.</small
+        <label
+          >Glossary (optional)<textarea
+            name="glossary"
+            rows="2"
+            placeholder="One term per line, e.g. eigenvalue | eye gen value"
+          ></textarea>
+        </label>
+        <label id="pairFit" class="check"
+          ><input type="checkbox" checked id="pairEnglish" />Use English word
+          risk estimates where available</label
         >
-        <label class="check"
+        <label class="check" id="pairStart"
           ><input type="checkbox" checked id="pairReview" />Start prioritized
           playback after import</label
         >
@@ -320,6 +350,17 @@
           Open transcript<i data-icon="arrow-right"></i>
         </button>
       </form>
+    </dialog>
+    <dialog id="checklist" aria-labelledby="listTitle">
+      <div class="intro">
+        <h2 id="listTitle">Review checklist</h2>
+        <button id="listClose" aria-label="Close checklist">
+          <i data-icon="x"></i>
+        </button>
+      </div>
+      <p id="listNote"></p>
+      <ol id="listItems"></ol>
+      <button class="primary" id="listDownload">Save checklist as JSON</button>
     </dialog>
     <dialog id="proof" aria-labelledby="proofTitle">
       <div class="pHeader">
@@ -334,7 +375,7 @@
       </div>
       <form id="pOptions">
         <label
-          >Playback budget
+          >Budget
           <span
             ><input
               id="pBudget"
@@ -344,6 +385,23 @@
               max="86400"
               step="0.1"
               value="10"
+              required
+            />
+            sec</span
+          ></label
+        >
+        <label
+          title="Reserve this many seconds per clip, including the first. Short gaps can be played instead of jumping."
+          >Per start
+          <span
+            ><input
+              id="pSwitch"
+              aria-label="Seconds charged per clip start"
+              type="number"
+              min="0"
+              max="30"
+              step="0.1"
+              value="0"
               required
             />
             sec</span

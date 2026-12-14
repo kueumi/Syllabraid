@@ -156,6 +156,7 @@ function drawProof() {
   const { plan, quality, progress } = packet;
   $("pBudget").value = Number(progress.seconds.toFixed(1));
   $("pImportant").checked = progress.importance;
+  $("pSwitch").value = plan.switch_seconds;
   $("pProgress").max = Math.max(0.1, progress.seconds);
   $("pProgress").value = progress.spent;
   $("pCount").textContent = plan.queue.length + " left";
@@ -170,7 +171,8 @@ function drawProof() {
     (plan.method === "greedy" ? "Greedy" : "Shared context") +
     " · " +
     plan.listening_seconds +
-    "s queued.";
+    "s audio queued." +
+    (plan.switch_seconds ? " Starts count against budget." : "");
   $("pRows").innerHTML = plan.queue
     .map(
       (c, i) =>
@@ -195,6 +197,7 @@ async function submitProof(action) {
     Object.assign(payload, {
       seconds: +$("pBudget").value,
       importance: $("pImportant").checked,
+      switch_seconds: +$("pSwitch").value,
     });
   if (action === "save")
     Object.assign(payload, {
@@ -233,7 +236,7 @@ function openProof(path) {
   at = 0;
   $("pName").textContent =
     $("review").querySelector("h1")?.textContent || "Local transcript";
-  $("pCurrent").innerHTML = "<p>Checking the transcript and audio…</p>";
+  $("pCurrent").innerHTML = "<p>Checking the transcript…</p>";
   for (const key of ["pRows", "pCount", "pStatus", "pCaveat"])
     $(key).replaceChildren();
   pAudio.src = "/api/" + path + "/audio";
@@ -311,27 +314,91 @@ $("proofDemo").onclick = async () => {
     $("proofDemo").disabled = false;
   }
 };
+function pairing() {
+  const plain = $("pairText").files[0]?.name.toLowerCase().endsWith(".txt");
+  $("pairAudioLabel").hidden = $("pairAudio").disabled = !!plain;
+  const paired = !plain && !!$("pairAudio").files.length;
+  $("pairStart").hidden = !paired;
+  $("pairFit").hidden = !!plain;
+  $("pairLimit").hidden = $("pairLimit").querySelector("input").disabled =
+    !!plain || paired;
+  $("pairForm").querySelector("button[type=submit]").textContent = paired
+    ? "Open transcript"
+    : "Build checklist";
+}
+$("pairAudio").onchange = $("pairText").onchange = pairing;
 $("proofImport").onclick = () => {
   $("pairError").textContent = "";
+  pairing();
   $("pair").showModal();
 };
 $("pairClose").onclick = () => $("pair").close();
+$("listClose").onclick = () => $("checklist").close();
+$("checklist").onclose = () => {
+  $("listItems").replaceChildren();
+  $("listDownload").onclick = null;
+};
+function showChecklist(result) {
+  const untimed = result.mode === "untimed";
+  const items = untimed ? result.prompts : result.plan.queue;
+  $("listNote").textContent = untimed
+    ? "Untimed. Check these lines against your source." +
+      (result.truncated ? " Showing the first 100 prompts." : "")
+    : result.plan.listening_seconds +
+      " seconds of listening · " +
+      result.plan.method +
+      (result.quality.approximate_times ? " · Approximate word times" : "") +
+      (result.quality.estimated_words
+        ? " · English estimates can be wrong."
+        : " · Heuristic ranking.");
+  if (!items.length)
+    $("listNote").textContent += untimed
+      ? " No matching patterns found."
+      : " No clip fits. Increase the budget.";
+  for (const item of items) {
+    const el = document.createElement("li");
+    const prompt = document.createElement("strong");
+    prompt.textContent = untimed
+      ? `Line ${item.line}, column ${item.column} · ${item.reason}`
+      : `${shortTime(item.start)} · ${item.seconds}s · ${item.reasons.join(", ")}`;
+    el.append(
+      prompt,
+      document.createTextNode(
+        item.text + (item.suggestion ? " · Check " + item.suggestion : ""),
+      ),
+    );
+    $("listItems").append(el);
+  }
+  $("listDownload").onclick = () => {
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(
+      new Blob([JSON.stringify(result, null, 2)], { type: "application/json" }),
+    );
+    link.href = url;
+    link.download = "review.json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  };
+  $("checklist").showModal();
+}
 $("pairForm").onsubmit = async (e) => {
   e.preventDefault();
   const submit = $("pairForm").querySelector("button[type=submit]");
   submit.disabled = true;
-  $("pairError").textContent = "Reading your recording…";
+  $("pairError").textContent = "Reading your transcript…";
   try {
-    const { id } = await api("import", {
-      method: "POST",
-      body: new FormData($("pairForm")),
-    });
-    $("pair").close();
+    const form = new FormData($("pairForm"));
+    if (!$("pairAudio").files.length) form.delete("file");
+    form.set("estimate", String($("pairEnglish").checked));
     const autostart = $("pairReview").checked;
+    const result = await api("import", { method: "POST", body: form });
+    $("pair").close();
     $("pairForm").reset();
-    await openPrepared(id, autostart);
+    if (result.id) await openPrepared(result.id, autostart);
+    else showChecklist(result);
   } catch (e) {
-    $("pairError").textContent = e.message;
+    if ($("pair").open) $("pairError").textContent = e.message;
+    else toast(e.message);
   } finally {
     submit.disabled = false;
   }

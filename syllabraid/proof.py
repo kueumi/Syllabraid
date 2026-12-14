@@ -13,7 +13,7 @@ from fastapi import HTTPException
 from filelock import FileLock
 from pydantic import BaseModel, ConfigDict, Field
 
-from syllabraid_proof import __version__, advance, analyze, parse, replan
+from syllabraid_proof import __version__, advance, analyze, inspect_text, parse, plan, replan
 
 from . import audio, engine, jobs
 from .config import Settings, home
@@ -31,13 +31,28 @@ class Operation(BaseModel):
     revision: int | None = Field(None, ge=0)
     seconds: float | None = Field(None, ge=0, le=86400)
     importance: bool = False
+    switch_seconds: float = Field(0, ge=0, le=30)
     position: int = Field(0, ge=0)
     changes: list[Edit] = Field(default_factory=list, max_length=5000)
     corrected: bool = False
 
 
-def _import(source: BinaryIO, data: bytes, p: Path) -> dict:
-    words = parse(data)
+def checklist(data: bytes, fmt: str, glossary: list[str], seconds: float, estimate: bool) -> dict:
+    """One-shot review without a recording. Keep no result or job on disk."""
+    if fmt == "txt":
+        return inspect_text(data.decode("utf-8-sig"), glossary=glossary)
+    words = parse(data, fmt, max_words=200_000)
+    if not words:
+        raise ValueError("Empty transcript")
+    doc = analyze(words, glossary=glossary, estimate=estimate)
+    selected = plan(doc, seconds, importance=float(bool(glossary)))
+    return {"mode": "timed", "plan": selected, "quality": doc["quality"]}
+
+
+def _import(
+    source: BinaryIO, data: bytes, p: Path, fmt: str, glossary: list[str], estimate: bool
+) -> dict:
+    words = parse(data, fmt, max_words=200_000)
     if not words or len(words) > 200000:
         raise ValueError("Import 1–200,000 timed words")
     with (p / "original").open("wb") as f:
@@ -55,11 +70,15 @@ def _import(source: BinaryIO, data: bytes, p: Path) -> dict:
         if w["confidence"] is not None and w["confidence"] < 0.7:
             w["flags"].append("low")
     settings = Settings(
-        mode="fast", model="custom.imported", review_seconds=round(min(120, seconds * 0.1), 1)
+        mode="fast",
+        model="custom.imported",
+        glossary=glossary,
+        review_seconds=round(min(120, seconds * 0.1), 1),
     )
     return {
         "schema_version": "1.1",
         "imported": True,
+        "estimate": estimate,
         "words": words,
         "segments": engine.cues(words, False),
         "settings": settings.model_dump(),
@@ -73,7 +92,15 @@ def _import(source: BinaryIO, data: bytes, p: Path) -> dict:
     }
 
 
-def completed(name: str, source: BinaryIO | None = None, data: bytes = b"") -> str:
+def completed(
+    name: str,
+    source: BinaryIO | None = None,
+    data: bytes = b"",
+    *,
+    fmt: str = "auto",
+    glossary: list[str] | None = None,
+    estimate: bool = True,
+) -> str:
     """Install the bundled example or a local transcript pair, without checking for ASR models."""
     base = home()
     base.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -86,7 +113,7 @@ def completed(name: str, source: BinaryIO | None = None, data: bytes = b"") -> s
             audio.convert(web / "proof.flac", p / "audio.wav")
             doc = read(web / "proof.json")
         else:
-            doc = _import(source, data, p)
+            doc = _import(source, data, p, fmt, glossary or [], estimate)
         save(p / "result.json", doc)
         save(
             p / "state.json",
@@ -129,9 +156,8 @@ def _evidence(p, doc):
     english = s.get("language") in (None, "en") and not langs - {"en"}
     report = analyze(
         doc["words"],
-        audio=p / "audio.wav",
         duration=doc["duration"],
-        estimate=english,
+        estimate=english and doc.get("estimate", True),
         glossary=glossary,
     )
     for w in report["words"]:
@@ -146,7 +172,12 @@ def _evidence(p, doc):
 
 def _queue(report, state, segments):
     plan = replan(
-        report, state["seconds"], state, importance=float(state["importance"]), disagreement_bonus=0.5
+        report,
+        state["seconds"],
+        state,
+        importance=float(state["importance"]),
+        disagreement_bonus=0.5,
+        switch_seconds=state.get("switch_seconds", 0),
     )
     ends = [s["last"] for s in segments]
     words = report["words"]
@@ -183,18 +214,33 @@ def session(uid: str, op: Operation) -> dict:
             "proofreading",
             {
                 "seconds": min(doc["duration"], doc["settings"].get("review_seconds", 120)),
-                "importance": False,
+                "importance": bool(doc.get("imported") and doc["settings"].get("glossary")),
             },
         )
         segments = doc["segments"]
+        # One immutable plan per revision. A stale cache is discarded after a manual edit
+        # or upgrade. Never take clip bounds, indices or costs from the client.
+        cache = p / f"queue-{__version__}.json"
+
+        def current():
+            if cache.is_file():
+                record = read(cache)
+                if record["revision"] == rev:
+                    return record["plan"]
+            return _queue(report, state, segments)
+
         if op.action == "configure":
             if op.seconds is None:
                 raise HTTPException(422, "Choose a listening budget")
-            state.update(seconds=op.seconds, importance=op.importance)
+            state.update(seconds=op.seconds, importance=op.importance, switch_seconds=op.switch_seconds)
         elif op.action == "reset":
-            state = {"seconds": state["seconds"], "importance": state["importance"]}
+            state = {
+                "seconds": state["seconds"],
+                "importance": state["importance"],
+                "switch_seconds": state.get("switch_seconds", 0),
+            }
         elif op.action in ("save", "skip"):
-            items = _queue(report, state, segments)["queue"]
+            items = current()["queue"]
             if op.position >= len(items):
                 raise HTTPException(422, "Unknown passage")
             clip = items[op.position]
@@ -216,13 +262,19 @@ def session(uid: str, op: Operation) -> dict:
                     skip=op.action == "skip",
                 )
             )
-        plan = _queue(report, state, segments)
+        result = current() if op.action == "open" else _queue(report, state, segments)
         if op.action != "open":
             rev += 1
             doc.update(proofreading=state, revision=rev)
             save(p / "result.json", doc)
+        if op.action != "open" or not cache.is_file():
+            # Cache is optional. Failed writes must never turn a committed save into an error.
+            try:
+                save(cache, {"revision": rev, "plan": result})
+            except OSError:
+                pass
         return {
-            "plan": plan,
+            "plan": result,
             "revision": rev,
             "quality": report["quality"],
             "progress": {

@@ -212,16 +212,42 @@ def demo():
 
 
 @app.post("/api/import")
-def imported(file: Annotated[UploadFile, File()], transcript: Annotated[UploadFile, File()]):
+def imported(
+    transcript: Annotated[UploadFile, File()],
+    file: Annotated[UploadFile | None, File()] = None,
+    glossary: Annotated[str, Form(max_length=90500)] = "",
+    seconds: Annotated[float, Form(ge=0, le=86400)] = 60,
+    estimate: Annotated[bool, Form()] = True,
+):
     data = transcript.file.read(16 * 1024 * 1024 + 1)
     if len(data) > 16 * 1024 * 1024:
-        raise HTTPException(413, "Timed transcript exceeds 16 MiB")
+        raise HTTPException(413, "Transcript exceeds 16 MiB")
     try:
-        return {"id": proof.completed(file.filename or "Imported recording", file.file, data)}
-    except (OSError, ValueError, RecursionError):
+        entries = [x.strip() for x in glossary.splitlines() if x.strip()]
+        if len(entries) > 500 or any(len(x) > 180 for x in entries):
+            raise HTTPException(422, "Use up to 500 glossary entries, each at most 180 characters.")
+        suffix = Path(transcript.filename or "").suffix.lower()
+        fmt = suffix[1:] if suffix in {".txt", ".jsonl"} else "auto"
+        if file is None:
+            return proof.checklist(data, fmt, entries, seconds, estimate)
+        if fmt == "txt":
+            raise HTTPException(
+                422, "Remove the recording for untimed text, or choose a timed transcript."
+            )
+        return {
+            "id": proof.completed(
+                file.filename or "Imported recording",
+                file.file,
+                data,
+                fmt=fmt,
+                glossary=entries,
+                estimate=estimate,
+            )
+        }
+    except (OSError, ValueError, RecursionError, OverflowError):
         raise HTTPException(
             422,
-            "Check for readable audio and a matching chronological UTF-8 transcript with valid timestamps.",
+            "Check the UTF-8 file. Use .txt for untimed text or up to 200,000 chronological words that fit the recording.",
         )
 
 

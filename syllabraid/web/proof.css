@@ -20,10 +20,83 @@
   gap: 14px;
   flex-wrap: wrap;
 }
-#proofDemo {
-  border-inline: 1px solid var(--border);
-  padding-inline: 16px;
+.reviewStart {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding: 22px 24px;
+  border-radius: 15px;
+  background: var(--tint);
 }
+.reviewStart div {
+  flex: 1 1 280px;
+}
+.reviewStart p,
+#listNote {
+  margin-top: 6px;
+  line-height: 1.5;
+}
+.reviewStart button {
+  font-size: 14px;
+}
+.reviewStart button svg {
+  height: 17px;
+  width: 17px;
+}
+#proofDemo {
+  color: var(--accent);
+  font-weight: 600;
+}
+.recordTitle {
+  margin: 27px 0 15px;
+}
+#pairForm [hidden] {
+  display: none;
+}
+#pairForm {
+  gap: 12px;
+}
+#pairForm input {
+  min-width: 0;
+  max-width: 100%;
+}
+#pairForm label {
+  min-width: 0;
+}
+#listItems {
+  max-height: 55dvh;
+  overflow: auto;
+  padding-left: 27px;
+  margin: 16px 0;
+}
+#listItems li {
+  font-size: 15px;
+  line-height: 1.5;
+  padding: 12px 0;
+  overflow-wrap: anywhere;
+  border-top: 1px solid var(--border);
+}
+#listItems strong {
+  display: block;
+  color: var(--accent);
+  font-size: 13px;
+  margin-bottom: 3px;
+}
+@media (max-width: 640px) {
+  .reviewStart {
+    gap: 13px;
+    padding: 16px;
+  }
+  .reviewStart button {
+    font-size: 13px;
+  }
+  .reviewStart .primary {
+    padding: 0 12px;
+  }
+}
+
 .pEntry,
 .pHeader,
 .pBetween,
@@ -96,7 +169,7 @@
 }
 #pOptions {
   padding: 12px 26px;
-  gap: 22px;
+  gap: 15px;
   border-block: 1px solid var(--border);
   flex-wrap: wrap;
 }
@@ -111,6 +184,7 @@
   font-weight: 450;
   color: var(--sub);
 }
+#pOptions #pSwitch,
 #pOptions #pBudget {
   width: 87px;
   height: 33px;

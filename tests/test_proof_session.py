@@ -82,3 +82,36 @@ def test_external_pair(client):
     assert resp.json()["plan"]["queue"][0]["target"] == "Professor"
     assert resp.json()["quality"]["estimated_words"] == 1
     assert client.get(root + "/export/txt").text.strip() == "Professor"
+
+
+def test_transcript_only(client):
+    r = client.post("/api/import", files={"transcript": ("notes.txt", b"try try again")})
+    assert r.json()["prompts"][0]["line"] == 1
+    data = {"transcript": ("caption.vtt", b"WEBVTT\n\n00:00.200 --> 00:02.000\nSample cue")}
+    view = client.post("/api/import", files=data, data={"seconds": 4}).json()
+    assert view["quality"]["estimated_words"] == 0
+    assert view["plan"]["queue"][0]["text"] == "Sample cue"
+    assert not client.get("/api/status").json()["jobs"]
+
+
+def test_switch_cost_and_cache(client, monkeypatch):
+    from syllabraid import proof
+
+    url = "/api/jobs/" + client.post("/api/demo").json()["id"] + "/proof"
+    first = client.post(
+        url, json={"action": "configure", "seconds": 15, "revision": 0, "switch_seconds": 2}
+    ).json()
+    assert first["quality"]["profile"].endswith("-text")
+    assert first["plan"]["charged_seconds"] <= 15
+    original = proof.replan
+    calls = []
+
+    def count(*args, **kwargs):
+        calls.append(True)
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(proof, "replan", count)
+    new = client.post(url, json={"action": "skip", "revision": 1}).json()
+    assert new["progress"]["spent"] == first["plan"]["queue"][0]["seconds"] + 2
+    assert client.post(url, json={}).json() == new
+    assert len(calls) == 1

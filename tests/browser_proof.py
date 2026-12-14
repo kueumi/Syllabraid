@@ -16,6 +16,31 @@ def main():
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.set_default_timeout(13000)
         page.goto(f"http://127.0.0.1:{port}", wait_until="networkidle")
+        if os.getenv("SYLLABRAID_SHOTS"):
+            page.screenshot(path="docs/start.png")
+        page.click("#proofImport")
+        page.set_input_files(
+            "#pairText",
+            {"name": "notes.txt", "mimeType": "text/plain", "buffer": b"Example example [inaudible]"},
+        )
+        page.click("#pair button[type=submit]")
+        page.wait_for_selector("#listItems:has-text('Adjacent repetition')")
+        with page.expect_download() as check:
+            page.click("#listDownload")
+        assert "untimed" in check.value.path().read_text()
+        page.click("#listClose")
+        page.click("#proofImport")
+        page.set_input_files(
+            "#pairText",
+            {
+                "name": "sample.vtt",
+                "mimeType": "text/vtt",
+                "buffer": b"WEBVTT\n\n00:00.100 --> 00:02.000\nSample text",
+            },
+        )
+        page.click("#pair button[type=submit]")
+        page.wait_for_selector("#listItems:has-text('Sample text')")
+        page.click("#listClose")
         page.click("#proofDemo")
         page.wait_for_selector("#pEdit")
         page.wait_for_selector("#pPlay:has-text('Pause')")
@@ -26,8 +51,10 @@ def main():
             page.screenshot(path="docs/proof.png")
         page.uncheck("#pAuto")
         page.fill("#pBudget", "15")
+        page.fill("#pSwitch", "1")
         page.click("#pApply")
         page.wait_for_selector("text=0s of 15s used", state="visible")
+        page.wait_for_selector("#pCaveat:has-text('Starts count')")
         page.locator("#pPhrase").focus()
         page.keyboard.press("ArrowRight")
         assert "Passage 2" in page.inner_text(".pOver")
@@ -81,7 +108,6 @@ def main():
         page.click("#toggle")
         page.click("#new")
         page.click("#proofImport")
-        page.uncheck("#pairReview")
         page.set_input_files(
             "#pair input[name=file]", str(Path("syllabraid/web/sample.flac").resolve())
         )
@@ -89,6 +115,7 @@ def main():
             "#pair input[name=transcript]",
             {"name": "plain.csv", "mimeType": "text/plain", "buffer": b"start,end,word\n1,2,Ordinary"},
         )
+        page.uncheck("#pairReview")
         page.click("#pair button[type=submit]")
         page.wait_for_selector("#cues:has-text('Ordinary')")
         assert not page.locator("#proof").is_visible()
