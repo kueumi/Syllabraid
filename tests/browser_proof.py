@@ -77,6 +77,21 @@ def main():
         assert page.input_value("#pEdit") == "External captions"
         page.click("#pSave")
         page.wait_for_selector("#pBack")
+        page.click("#pBack")
+        page.click("#toggle")
+        page.click("#new")
+        page.click("#proofImport")
+        page.uncheck("#pairReview")
+        page.set_input_files(
+            "#pair input[name=file]", str(Path("syllabraid/web/sample.flac").resolve())
+        )
+        page.set_input_files(
+            "#pair input[name=transcript]",
+            {"name": "plain.csv", "mimeType": "text/plain", "buffer": b"start,end,word\n1,2,Ordinary"},
+        )
+        page.click("#pair button[type=submit]")
+        page.wait_for_selector("#cues:has-text('Ordinary')")
+        assert not page.locator("#proof").is_visible()
         assert not errors, errors
         browser.close()
         print("Demo, playback, revision, edits, export, resume, phone and SRT import passed.")

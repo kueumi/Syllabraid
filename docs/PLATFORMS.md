@@ -1,14 +1,14 @@
 # Compatibility and installation checks
 
-| Target | Evidence for 0.2.0 |
+| Target | Evidence for 0.3.0 |
 |---|---|
-| Linux x86-64, Python 3.12.14, CPU | 79 tests passed including installed Tiny, Base English, Parakeet and speaker checks. Real CPU benchmarking included Turbo. Chromium smoke tests exercised Fast, Maximum Offline and Adaptive. A fresh virtual environment ran the wheel independently of a checkout. |
+| Linux x86-64, Python 3.12.14, CPU | 108 tests passed including installed Tiny, Base English, Parakeet and speaker checks. The 0.3 panel used Tiny and Parakeet. Earlier studies also exercised Turbo. Chromium smoke tests exercised Fast, Maximum Offline and Adaptive plus the proofreading demo, edits, resume, mobile layout and transcript import. A fresh virtual environment ran the wheel independently of a checkout. |
 | Linux with Python 3.11 or 3.13 | In CI configuration. Local testing limited to 3.12. |
 | Windows 11 x64 and macOS | Launch scripts and CI configuration included. No native run in this environment. Unsigned scripts may require manual installation. |
 | NVIDIA RTX 5070 Ti | Target for the Whisper CUDA adapter. This host had no GPU. No throughput, allocation, memory or stability measurements. Adaptive and Parakeet use CPU. |
 | Hybrid | Provider requests and spend controls exercised with mocks. No paid live call. |
 
-The hosted CI workflows have not been run from this private workspace. The presence of a job in the matrix does not verify a platform. The release consists of source and a Python wheel. It has no signed native installer.
+The hosted CI workflows have not been run from this private workspace. The presence of a job in the matrix does not verify a platform. The release consists of source and two alternative Python wheels. It has no signed native installer.
 
 ## Installation and offline smoke test
 

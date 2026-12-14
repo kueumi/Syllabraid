@@ -1,5 +1,12 @@
 # Syllabraid for Python and command-line applications
 
+### Independent proofreading in 0.3
+
+See the [portable API and CLI](../syllabraid_proof/README.md). The full app includes the same module. Call `analyze(doc)` on the original result of `transcribe`, then `plan(report, seconds=120)` for a queue. These operations are local. The existing `doc["review"]` holds the original 0.2 whole-cue queue and remains separate.
+
+Imported UI jobs may have null confidence, interpolated timings and `imported=true`. Optional `revision` and `proofreading` keys track concurrent changes and persistent progress. Word evidence is immutable. Corrections live in segment text. Never assume exported JSON represents a redacted transcript.
+
+
 Install the Python package from a checkout with `python -m pip install ".[parakeet,speakers]"`. Use Python 3.11–3.13. The package imports as `syllabraid`. No server is required.
 
 ## Offline Python interface

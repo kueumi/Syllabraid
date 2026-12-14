@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0 · 2026-12-13
+
+* Added an independent offline Python package and CLI for time-budgeted proofreading. It imports timed JSON, CSV, SRT or VTT, optionally reads WAV, and returns structured probabilities, selection reasons and review state.
+* Added shared-context scheduling, a large-input fallback and a dedicated local editor with autoplay, keyboard controls, progress, explicit term feedback, import and an 88-second model-free demo. Review edits preserve original evidence. Ordinary and review edits check for stale UI revisions.
+* Kept the original ASR modes and review queue. JSON can now include revision, proofreading state, imported source and approximate timing fields. Imported words may have null confidence. Cue edits do not realign original times.
+* Included in the source archive a prospective evaluation design, numerical records and reproducible reports for 50 long-form sources, including the failed call-reference extraction, repaired results and a negative selective-inference pilot. No human benefit is assumed. A voluntary pilot kit is available separately.
+* Distribution includes the full app and a standalone library wheel. Avoid installing both into the same environment. No ASR model weights or private benchmark recordings are bundled.
+
 ## 0.2.0 · 2026-12-13
 
 ### Added
