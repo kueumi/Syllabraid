@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="480" viewBox="0 0 900 480" role="img" aria-labelledby="t d">
+<title id="t">Reference edit recall at five playback budgets</title>
+<desc id="d">Average over 50 sources and two English recognizers. Values in PROOF-TABLES.md.</desc>
+<rect width="900" height="480" rx="14" fill="#f8fafc"/>
+<g font-family="system-ui, sans-serif" fill="#193447" font-size="15">
+<text x="40" y="42" font-size="23" font-weight="650">How many reference edits fall within the queue?</text>
+<text x="40" y="71">50 long-form sources · Two recognizers · Simulated review</text>
+<path d="M84 400.0H650" stroke="#d5dee5"/><text x="70" y="405.0" text-anchor="end">0%</text>
+<path d="M84 341.0H650" stroke="#d5dee5"/><text x="70" y="346.0" text-anchor="end">20%</text>
+<path d="M84 282.0H650" stroke="#d5dee5"/><text x="70" y="287.0" text-anchor="end">40%</text>
+<path d="M84 223.0H650" stroke="#d5dee5"/><text x="70" y="228.0" text-anchor="end">60%</text>
+<path d="M84 164.0H650" stroke="#d5dee5"/><text x="70" y="169.0" text-anchor="end">80%</text>
+<path d="M84 105.0H650" stroke="#d5dee5"/><text x="70" y="110.0" text-anchor="end">100%</text>
+<text x="112" y="427" text-anchor="middle">1%</text>
+<text x="140" y="427" text-anchor="middle">2%</text>
+<text x="224" y="427" text-anchor="middle">5%</text>
+<text x="364" y="427" text-anchor="middle">10%</text>
+<text x="644" y="427" text-anchor="middle">20%</text>
+<polyline points="112,359.34 140,332.47 224,276.94 364,212.01 644,139.90" fill="none" stroke="#586479" stroke-width="2" stroke-dasharray="7 5"/>
+<circle cx="112" cy="359.34" r="3.5" fill="#586479"/>
+<circle cx="140" cy="332.47" r="3.5" fill="#586479"/>
+<circle cx="224" cy="276.94" r="3.5" fill="#586479"/>
+<circle cx="364" cy="212.01" r="3.5" fill="#586479"/>
+<circle cx="644" cy="139.90" r="3.5" fill="#586479"/>
+<rect x="675" y="135" width="16" height="5" fill="#586479"/><text x="702" y="142">Oracle</text>
+<polyline points="112,384.50 140,372.80 224,343.50 364,304.20 644,247.61" fill="none" stroke="#007467" stroke-width="4" />
+<circle cx="112" cy="384.50" r="3.5" fill="#007467"/>
+<circle cx="140" cy="372.80" r="3.5" fill="#007467"/>
+<circle cx="224" cy="343.50" r="3.5" fill="#007467"/>
+<circle cx="364" cy="304.20" r="3.5" fill="#007467"/>
+<circle cx="644" cy="247.61" r="3.5" fill="#007467"/>
+<rect x="675" y="174" width="16" height="5" fill="#007467"/><text x="702" y="181">0.3 exact</text>
+<polyline points="112,389.45 140,379.48 224,353.84 364,318.83 644,267.78" fill="none" stroke="#983b16" stroke-width="2" />
+<circle cx="112" cy="389.45" r="3.5" fill="#983b16"/>
+<circle cx="140" cy="379.48" r="3.5" fill="#983b16"/>
+<circle cx="224" cy="353.84" r="3.5" fill="#983b16"/>
+<circle cx="364" cy="318.83" r="3.5" fill="#983b16"/>
+<circle cx="644" cy="267.78" r="3.5" fill="#983b16"/>
+<rect x="675" y="213" width="16" height="5" fill="#983b16"/><text x="702" y="220">Fitted greedy</text>
+<polyline points="112,391.12 140,379.92 224,357.41 364,331.40 644,279.90" fill="none" stroke="#653dae" stroke-width="2" />
+<circle cx="112" cy="391.12" r="3.5" fill="#653dae"/>
+<circle cx="140" cy="379.92" r="3.5" fill="#653dae"/>
+<circle cx="224" cy="357.41" r="3.5" fill="#653dae"/>
+<circle cx="364" cy="331.40" r="3.5" fill="#653dae"/>
+<circle cx="644" cy="279.90" r="3.5" fill="#653dae"/>
+<rect x="675" y="252" width="16" height="5" fill="#653dae"/><text x="702" y="259">0.2 common context</text>
+<polyline points="112,391.00 140,383.40 224,363.49 364,331.75 644,285.98" fill="none" stroke="#195692" stroke-width="2" />
+<circle cx="112" cy="391.00" r="3.5" fill="#195692"/>
+<circle cx="140" cy="383.40" r="3.5" fill="#195692"/>
+<circle cx="224" cy="363.49" r="3.5" fill="#195692"/>
+<circle cx="364" cy="331.75" r="3.5" fill="#195692"/>
+<circle cx="644" cy="285.98" r="3.5" fill="#195692"/>
+<rect x="675" y="291" width="16" height="5" fill="#195692"/><text x="702" y="298">Lowest confidence</text>
+<polyline points="112,398.27 140,394.98 224,387.99 364,374.20 644,345.61" fill="none" stroke="#4f5969" stroke-width="2" stroke-dasharray="7 5"/>
+<circle cx="112" cy="398.27" r="3.5" fill="#4f5969"/>
+<circle cx="140" cy="394.98" r="3.5" fill="#4f5969"/>
+<circle cx="224" cy="387.99" r="3.5" fill="#4f5969"/>
+<circle cx="364" cy="374.20" r="3.5" fill="#4f5969"/>
+<circle cx="644" cy="345.61" r="3.5" fill="#4f5969"/>
+<rect x="675" y="330" width="16" height="5" fill="#4f5969"/><text x="702" y="337">Chronological</text>
+<text x="360" y="460" text-anchor="middle">Share of audio duration allocated to playback</text></g></svg>
