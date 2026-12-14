@@ -43,3 +43,14 @@ The compact coefficients in `syllabraid/router.json` and aggregate LibriSpeech m
 * Apache Arrow / PyArrow (Apache-2.0) is an optional research dependency for Parquet input. [Pinned data locations](benchmarks/acquire.py), [digests](benchmarks/data.sha256) and [selection rules](docs/STUDY.md) support reproduction.
 
 Data licenses remain separate from the software license. Check your rights to download and process each dataset before running optional benchmarks.
+
+### 0.3 demo and study
+
+The 88.345-second proof.flac joins dev-clean 1272-128104-0000 through 0007 with 250 ms of silence after each. The supplied Tiny transcript, example aliases, screenshots and pooled risk coefficients derive from LibriSpeech. The audio and transcribed source material retain [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) with the OpenSLR 12 credits above. No ASR weights are shipped. The standalone package has separate attribution in [NOTICE](syllabraid_proof/NOTICE).
+
+The research panel is distributed only as numerical measurements and retrieval metadata. Public accessibility does not grant blanket rights. Use the data only if your intended research is allowed and keep copies local. In particular, commercial product evaluation and redistribution require a separate rights review.
+
+- [TED-LIUM long-form](https://huggingface.co/datasets/distil-whisper/tedlium-long-form) via Distil-Whisper, derived from the TED-LIUM work of Rousseau, Deléglise and Estève and later releases. TED talks and their transcripts remain subject to their respective owners' terms. No general redistribution license for the mirror was verified.
+- [Rev16](https://huggingface.co/datasets/distil-whisper/rev16) podcast references from Rev via the Distil-Whisper subset. The podcast producers retain rights in their programs. No general audio or transcript redistribution license was verified.
+- MIT OpenCourseWare, [18.02 Multivariable Calculus](https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/), [6.042J Mathematics for Computer Science](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/) and [6.006 Introduction to Algorithms](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/), lectures 1–4. [MIT OCW terms](https://ocw.mit.edu/pages/privacy-and-terms-of-use/) including CC BY-NC-SA 4.0 unless otherwise noted. Noncommercial research excerpts, downmixed and clipped, some with synthetic noise. No MIT endorsement.
+- [Earnings-22](https://github.com/revdotcom/speech-datasets/tree/main/earnings22) by Del Rio et al., 2022. Rev transcripts under CC BY-SA 4.0. The earnings call recordings have separate rights. Audio sourced through [the Argmax mirror](https://huggingface.co/datasets/argmaxinc/earnings22). Clipped and normalized for local evaluation.

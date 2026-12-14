@@ -1,0 +1,86 @@
+"""Playwright review loop. Use only against a disposable Syllabraid home."""
+
+import os
+import shutil
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+
+def main():
+    port = int(os.getenv("SYLLABRAID_TEST_PORT", "8767"))
+    with sync_playwright() as p:
+        browser = p.chromium.launch(executable_path=shutil.which("chromium"))
+        page = browser.new_page(viewport={"width": 1376, "height": 940})
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.set_default_timeout(13000)
+        page.goto(f"http://127.0.0.1:{port}", wait_until="networkidle")
+        page.click("#proofDemo")
+        page.wait_for_selector("#pEdit")
+        page.wait_for_selector("#pPlay:has-text('Pause')")
+        page.wait_for_selector("#pPlay:has-text('Replay')")
+        assert page.locator("#pAudio").evaluate("(a)=>a.paused && a.currentTime>0")
+        assert page.locator("#pRows button").count() > 1
+        if os.getenv("SYLLABRAID_SHOTS"):
+            page.screenshot(path="docs/proof.png")
+        page.uncheck("#pAuto")
+        page.fill("#pBudget", "15")
+        page.click("#pApply")
+        page.wait_for_selector("text=0s of 15s used", state="visible")
+        page.locator("#pPhrase").focus()
+        page.keyboard.press("ArrowRight")
+        assert "Passage 2" in page.inner_text(".pOver")
+        page.keyboard.press("ArrowLeft")
+        page.keyboard.press("e")
+        assert page.locator("#pEdit").evaluate("(el)=>el===document.activeElement")
+        page.fill("#pEdit", "An edited <b>literal</b> transcript.")
+        page.check("#pCorrected")
+        page.keyboard.press("Control+Enter")
+        page.wait_for_selector("text=1 done")
+        page.click("#pSkip")
+        page.wait_for_selector("text=1 skipped")
+        page.click("#pClose")
+        page.wait_for_selector("text=An edited <b>literal</b> transcript.")
+        with page.expect_download() as d:
+            page.click("#export")
+        assert "An edited <b>literal</b>" in d.value.path().read_text()
+        page.reload(wait_until="networkidle")
+        page.locator(".job").first.click()
+        page.click("#theme")
+        page.click("#proofStart")
+        page.wait_for_selector("text=1 skipped")
+        page.set_viewport_size({"width": 390, "height": 844})
+        assert page.locator("#proof").evaluate("(el)=>el.scrollWidth<=el.clientWidth+1")
+        if os.getenv("SYLLABRAID_SHOTS"):
+            page.screenshot(path="docs/proof-mobile.png")
+        page.click("#pClose")
+        page.click("#toggle")
+        page.click("#new")
+        page.click("#proofImport")
+        page.set_input_files(
+            "#pair input[name=file]", str(Path("syllabraid/web/sample.flac").resolve())
+        )
+        page.set_input_files(
+            "#pair input[name=transcript]",
+            {
+                "name": "test.srt",
+                "mimeType": "text/plain",
+                "buffer": b"1\n00:00:00,200 --> 00:00:02,000\nExternal captions",
+            },
+        )
+        page.click("#pair button[type=submit]")
+        page.wait_for_selector("#pCaveat:has-text('Approximate')")
+        page.fill("#pBudget", "4")
+        page.click("#pApply")
+        page.wait_for_selector("#pEdit")
+        assert page.input_value("#pEdit") == "External captions"
+        page.click("#pSave")
+        page.wait_for_selector("#pBack")
+        assert not errors, errors
+        browser.close()
+        print("Demo, playback, revision, edits, export, resume, phone and SRT import passed.")
+
+
+if __name__ == "__main__":
+    main()

@@ -6,7 +6,9 @@
     <title>Syllabraid · Local transcription</title>
     <link rel="icon" href="logo.svg" />
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="proof.css" />
     <script defer src="app.js"></script>
+    <script defer src="proof.js"></script>
   </head>
   <body>
     <div id="shade"></div>
@@ -93,7 +95,13 @@
           <div class="sampleRow">
             <button id="sample">
               <i data-icon="circle-play"></i>Try a sample recording</button
-            ><span>LibriSpeech · 6 sec</span>
+            ><span>6 sec</span>
+            <button id="proofDemo">
+              <i data-icon="headphones"></i>Try proofreading
+            </button>
+            <button id="proofImport">
+              <i data-icon="file-text"></i>Import transcript
+            </button>
           </div>
           <div class="rowtitle"><h2>Transcription mode</h2></div>
           <div id="modes" role="group" aria-label="Transcription mode"></div>
@@ -272,6 +280,114 @@
         <section id="review" hidden></section>
       </main>
     </div>
+    <dialog id="pair" aria-labelledby="pairTitle">
+      <form id="pairForm">
+        <div class="intro">
+          <h2 id="pairTitle">Review a transcript</h2>
+          <button type="button" id="pairClose" aria-label="Close">
+            <i data-icon="x"></i>
+          </button>
+        </div>
+        <p>
+          Pair an existing transcript with its recording. Files stay on this
+          computer. No model required.
+        </p>
+        <label
+          >Audio or video<input
+            type="file"
+            required
+            name="file"
+            accept="audio/*,video/*,.mp4,.webm,.m4a,.wav,.flac,.mp3"
+        /></label>
+        <label
+          >Timed transcript<input
+            type="file"
+            required
+            name="transcript"
+            accept=".json,.csv,.srt,.vtt"
+        /></label>
+        <small
+          >Use word timestamps and confidence in JSON or CSV for best results.
+          SRT and VTT cues get approximate word times. Use one speaker track at
+          a time.</small
+        >
+        <div role="alert" id="pairError"></div>
+        <button type="submit" class="primary">
+          Open for review<i data-icon="arrow-right"></i>
+        </button>
+      </form>
+    </dialog>
+    <dialog id="proof" aria-labelledby="proofTitle">
+      <div class="pHeader">
+        <div class="pIcon"><i data-icon="headphones"></i></div>
+        <div>
+          <h2 id="proofTitle">Proofreading</h2>
+          <p id="pName"></p>
+        </div>
+        <button id="pClose" aria-label="Close proofreading">
+          <i data-icon="x"></i>
+        </button>
+      </div>
+      <form id="pOptions">
+        <label
+          >Playback budget
+          <span
+            ><input
+              id="pBudget"
+              aria-label="Playback budget in seconds"
+              type="number"
+              min="0"
+              max="86400"
+              step="0.1"
+              value="10"
+              required
+            />
+            sec</span
+          ></label
+        >
+        <label
+          class="check"
+          title="Give glossary, numbers and priority words twice the weight"
+          ><input type="checkbox" id="pImportant" />Prioritize key terms</label
+        >
+        <button id="pApply" type="submit">
+          <i data-icon="refresh-cw"></i>Update queue
+        </button>
+        <label class="check"
+          ><input id="pAuto" type="checkbox" checked />Autoplay</label
+        >
+      </form>
+      <div id="pWarn" role="alert" hidden></div>
+      <div class="pGrid">
+        <div class="pList">
+          <div class="pSummary">
+            <div class="pBetween">
+              <h3>Review queue</h3>
+              <span id="pCount"></span>
+            </div>
+            <progress
+              id="pProgress"
+              value="0"
+              max="10"
+              aria-label="Playback budget used"
+            ></progress>
+            <div id="pStatus" role="status"></div>
+          </div>
+          <div id="pRows" role="group" aria-label="Prioritized passages"></div>
+          <button id="pReset">
+            <i data-icon="rotate-ccw"></i>Reset progress
+          </button>
+        </div>
+        <div id="pDetail">
+          <div id="pCurrent"></div>
+          <audio id="pAudio" preload="metadata"></audio>
+        </div>
+      </div>
+      <div class="pFoot">
+        <span id="pCaveat"></span
+        ><span>Replays and editing take extra time.</span>
+      </div>
+    </dialog>
     <dialog id="dialog">
       <div class="intro">
         <h2 id="dialogTitle"></h2>

@@ -1,6 +1,6 @@
 # Security policy
 
-The current 0.2.x line receives fixes. Please report issues privately using GitHub's **Report a vulnerability** feature if enabled. If unavailable, open a minimal issue requesting a private contact channel. Do not post exploit details, sensitive media, transcripts, account keys or full job folders.
+The current 0.3.x line receives fixes. Please report issues privately using GitHub's **Report a vulnerability** feature if enabled. If unavailable, open a minimal issue requesting a private contact channel. Do not post exploit details, sensitive media, transcripts, account keys or full job folders.
 
 ## Local trust boundary
 
@@ -15,3 +15,5 @@ Local deletion removes the job directory, including audio, checkpoints and edite
 The Python transcription API uses temporary local storage and rejects Hybrid. It only calls adapters explicitly supplied by the application. Treat adapters and custom reconciliation callbacks as trusted code. A review glossary remains in settings and may contain names. Edited exports in JSON retain the original readings, even if visible words are redacted. Use a reviewed plain-text export for sharing when that distinction matters.
 
 Benchmarks are an independent workflow. They persist references, audio and raw hypotheses in local working directories. Do not publish those directories or use them with confidential recordings. The committed numerical data comes from public research material.
+
+Uploaded transcript pairs are converted into local jobs with original words, confidence values and optional uncertainty reasons. The review cache, cue edits, counts and feedback about corrected terms remain in that job directory until deletion. JSON exports can contain all of these personal details. No usage analytics or study participation is built in. Keep data in a private user account. Imports are for trusted local material, with a 16 MiB timed transcript limit in the UI. The application does not constrain recording size or fully isolate decoder processes. Use trusted sources and check available disk space before starting long recordings.

@@ -554,9 +554,11 @@ function listeningPlan(doc) {
 function wordInfo(w) {
   return [
     w.flags.join(", "),
-    w.error_probability == null
-      ? Math.round(100 * w.confidence) + "% model confidence"
-      : Math.round(100 * w.error_probability) + "% estimated error",
+    w.confidence == null
+      ? "No word confidence"
+      : w.error_probability == null
+        ? Math.round(100 * w.confidence) + "% model confidence"
+        : Math.round(100 * w.error_probability) + "% estimated error",
   ]
     .filter(Boolean)
     .join(" · ");
@@ -585,8 +587,9 @@ function transcript(doc, path, banner) {
   const reports = audit.filter((a) => a.cloud.status);
   $("review").innerHTML =
     banner +
-    `<p>${clock(doc.duration)} · ${esc(modes[settings.mode][1])} · ${esc(runtime || settings.model)} · ${esc(languages.join(", ") || "Auto")} · ${settings.clean ? "Cleaned" : "Verbatim"}</p>
+    `<p>${clock(doc.duration)} · ${doc.imported ? "Imported" : esc(modes[settings.mode][1])} · ${doc.imported ? "Timed words" : esc(runtime || settings.model)} · ${esc(languages.join(", ") || "Auto")} · ${settings.clean ? "Cleaned" : "Verbatim"}</p>
  ${settings.mode === "hybrid" ? `<p>Reserved $${doc.reserved_usd.toFixed(4)} · Estimated successful requests $${charges.toFixed(4)} · ${esc([...new Set(reports.map((a) => a.cloud.status))].join(" · ") || "No requests")}</p>` : ""}
+ <div class="pEntry"><button id="proofStart" class="primary">${icon("headphones")}${doc.proofreading?.spent ? "Resume proofreading" : "Proofread"}</button><span>Review priority passages in the time you choose.</span></div>
  ${listeningPlan(doc)}
  <div class="toolbar"><input type="search" id="search" placeholder="Search transcript" aria-label="Search transcript">
  <label class="check"><input type="checkbox" id="flagged">Flagged (${words.filter((w) => w.flags.length).length})</label>
@@ -597,6 +600,7 @@ function transcript(doc, path, banner) {
  ${disputes.map((d) => `<button data-time="${d.time}">${clock(d.time)} &nbsp;<span>${d.options.map((t, i) => `${esc(d.sources[i])} ${d.selected === i ? "<b>" : ""}${esc(t || "∅")}${d.selected === i ? "</b>" : ""}`).join(" &nbsp; / &nbsp; ")} ${d.cloud ? " · Astra " + esc(d.cloud.choice) + " " + Math.round(d.cloud.confidence * 100) + "%" : ""}</span></button>`).join("") || "No competing readings."}</div>
  <div class="player"><div id="activeQueue" hidden><span id="queueNow" role="status"></span><button id="stepCue">Next passage</button></div><audio id="player" controls preload="metadata" src="/api/${path}/audio"></audio></div>
  <div id="cues"></div>`;
+  $("proofStart").onclick = () => openProof(path);
   const link = () =>
     ($("export").href = "/api/" + path + "/export/" + $("format").value);
   link();
@@ -746,11 +750,12 @@ function transcript(doc, path, banner) {
       target.disabled = true;
       $("edit").readOnly = true;
       try {
-        await api(path, {
+        const reply = await api(path + "?revision=" + (doc.revision ?? 0), {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify([{ index: +save, text }]),
         });
+        doc.revision = reply.revision;
       } finally {
         target.disabled = false;
         if (target.isConnected && $("edit")) $("edit").readOnly = false;

@@ -18,9 +18,9 @@ from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from filelock import FileLock, Timeout
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import ValidationError
 
-from . import jobs, models
+from . import jobs, models, proof
 from .config import Settings
 from .engine import read, save
 from .exports import FORMATS, export
@@ -206,22 +206,47 @@ def result(uid: str):
     return read(jobs.path(uid) / "result.json")
 
 
-class Edit(BaseModel):
-    index: int = Field(ge=0)
-    text: str = Field(max_length=10000)
+@app.post("/api/demo")
+def demo():
+    return {"id": proof.completed("Art criticism · LibriSpeech demo")}
+
+
+@app.post("/api/import")
+def imported(file: Annotated[UploadFile, File()], transcript: Annotated[UploadFile, File()]):
+    data = transcript.file.read(16 * 1024 * 1024 + 1)
+    if len(data) > 16 * 1024 * 1024:
+        raise HTTPException(413, "Timed transcript exceeds 16 MiB")
+    try:
+        return {"id": proof.completed(file.filename or "Imported recording", file.file, data)}
+    except (OSError, ValueError, RecursionError):
+        raise HTTPException(
+            422,
+            "Check for readable audio and a matching chronological UTF-8 transcript with valid timestamps.",
+        )
+
+
+@app.post("/api/jobs/{uid}/proof")
+def review_session(uid: str, op: proof.Operation):
+    try:
+        return proof.session(uid, op)
+    except ValueError:
+        raise HTTPException(422, "Cannot plan these timestamps. Check the transcript and audio.")
 
 
 @app.patch("/api/jobs/{uid}")
-def edit(uid: str, changes: list[Edit]):
+def edit(uid: str, changes: list[proof.Edit], revision: int | None = None):
     p = jobs.path(uid)
     with FileLock(p / "edit.lock"):
         doc = result(uid)
+        if revision is not None and doc.get("revision", 0) != revision:
+            raise HTTPException(409, "Transcript changed. Copy your edit and reload before saving.")
         for change in changes:
             if change.index >= len(doc["segments"]):
                 raise HTTPException(422, "Invalid cue")
             doc["segments"][change.index].update(text=change.text, edited=True)
+        doc["revision"] = doc.get("revision", 0) + 1
         save(p / "result.json", doc)
-    return {"ok": True}
+    return {"ok": True, "revision": doc["revision"]}
 
 
 @app.get("/api/jobs/{uid}/export/{fmt}")
