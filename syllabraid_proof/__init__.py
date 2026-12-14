@@ -5,4 +5,4 @@ from .formats import Word, load, parse
 from .plain import inspect_text
 
 __all__ = ["Word", "advance", "analyze", "inspect_text", "load", "parse", "plan", "replan"]
-__version__ = "0.3.0"
+__version__ = "0.4.0rc1"

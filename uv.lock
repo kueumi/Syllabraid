@@ -969,7 +969,7 @@ wheels = [
 
 [[package]]
 name = "syllabraid"
-version = "0.3.0"
+version = "0.4.0rc1"
 source = { editable = "." }
 dependencies = [
     { name = "av", version = "18.1.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
@@ -986,6 +986,7 @@ dependencies = [
     { name = "pydantic" },
     { name = "python-multipart" },
     { name = "rapidfuzz" },
+    { name = "syllabraid-proof" },
     { name = "uvicorn" },
 ]
 
@@ -1029,9 +1030,15 @@ requires-dist = [
     { name = "scipy", marker = "extra == 'dev'", specifier = ">=1.14,<2" },
     { name = "scipy", marker = "extra == 'speakers'", specifier = ">=1.14,<2" },
     { name = "sherpa-onnx", marker = "extra == 'speakers'", specifier = "==2.0.4" },
+    { name = "syllabraid-proof", editable = "syllabraid_proof" },
     { name = "uvicorn", specifier = ">=0.34,<1" },
 ]
 provides-extras = ["parakeet", "speakers", "research", "dev"]
+
+[[package]]
+name = "syllabraid-proof"
+version = "0.4.0rc1"
+source = { editable = "syllabraid_proof" }
 
 [[package]]
 name = "tokenizers"

@@ -1,11 +1,11 @@
 [build-system]
-requires = ["setuptools>=77"]
+requires = ["setuptools==84.2.1"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "syllabraid"
-version = "0.3.0"
-description = "Offline transcription with budgeted CPU inference and timestamped human review"
+version = "0.4.0rc1"
+description = "Offline transcript proofreading, playback and optional local speech recognition"
 keywords = ["transcription", "speech-recognition", "whisper", "parakeet", "captions"]
 classifiers = [
   "Development Status :: 4 - Beta",
@@ -22,6 +22,7 @@ requires-python = ">=3.11,<3.14"
 license = "Apache-2.0"
 license-files = ["LICENSE","THIRD_PARTY.md"]
 dependencies = [
+  "syllabraid-proof==0.4.0rc1",
   "faster-whisper==1.2.1", "ctranslate2==4.9.3", "numpy>=1.26,<3",
   "av>=16,<20", "fastapi>=0.115,<1", "pydantic>=2.10,<3", "python-multipart>=0.0.22",
   "uvicorn>=0.34,<1", "psutil>=6", "httpx>=0.28,<1", "rapidfuzz>=3.10,<4",
@@ -36,13 +37,14 @@ dev = ["pytest>=8", "ruff>=0.11", "scipy>=1.14,<2"]
 
 [project.scripts]
 syllabraid = "syllabraid.cli:main"
-syllabraid-proof = "syllabraid_proof.__main__:main"
+
+[tool.uv.sources]
+syllabraid-proof = { path = "syllabraid_proof", editable = true }
 
 [tool.setuptools]
-packages = ["syllabraid","syllabraid_proof"]
+packages = ["syllabraid"]
 
 [tool.setuptools.package-data]
-syllabraid_proof = ["profile.json"]
 syllabraid = ["web/*", "*.json"]
 
 [tool.ruff]
