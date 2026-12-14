@@ -157,6 +157,8 @@ function drawProof() {
   $("pBudget").value = Number(progress.seconds.toFixed(1));
   $("pImportant").checked = progress.importance;
   $("pSwitch").value = plan.switch_seconds;
+  $("pMethod").value = packet.method;
+  methodHint();
   $("pProgress").max = Math.max(0.1, progress.seconds);
   $("pProgress").value = progress.spent;
   $("pCount").textContent = plan.queue.length + " left";
@@ -168,7 +170,11 @@ function drawProof() {
       : "Heuristic ranking without fitted probabilities.") +
     (quality.approximate_times ? " Approximate timestamps." : "") +
     " " +
-    (plan.method === "greedy" ? "Greedy" : "Shared context") +
+    {
+      greedy: "Greedy approximation",
+      exact: "Exact schedule",
+      all: "All eligible words fit",
+    }[plan.method] +
     " · " +
     plan.listening_seconds +
     "s audio queued." +
@@ -196,6 +202,7 @@ async function submitProof(action) {
   if (action === "configure")
     Object.assign(payload, {
       seconds: +$("pBudget").value,
+      method: $("pMethod").value,
       importance: $("pImportant").checked,
       switch_seconds: +$("pSwitch").value,
     });
@@ -209,6 +216,8 @@ async function submitProof(action) {
   pMessage();
   proofDialog.setAttribute("aria-busy", "true");
   $("pDetail").inert = true;
+  $("pOptions").inert = true;
+  $("pApply").setAttribute("aria-busy", "true");
   try {
     packet = await api(reviewPath + "/proof", {
       method: "POST",
@@ -225,6 +234,8 @@ async function submitProof(action) {
   } finally {
     sending = false;
     $("pDetail").inert = false;
+    $("pOptions").inert = false;
+    $("pApply").removeAttribute("aria-busy");
     proofDialog.removeAttribute("aria-busy");
   }
 }
@@ -257,6 +268,10 @@ $("pRows").onclick = (e) => {
 };
 $("pClose").onclick = closeProof;
 $("pReset").onclick = () => submitProof("reset");
+function methodHint() {
+  $("pMethodInfo").hidden = $("pMethod").value !== "exact";
+}
+$("pMethod").onchange = methodHint;
 $("pOptions").onsubmit = (e) => {
   e.preventDefault();
   submitProof("configure");
@@ -319,6 +334,7 @@ function pairing() {
   $("pairAudioLabel").hidden = $("pairAudio").disabled = !!plain;
   const paired = !plain && !!$("pairAudio").files.length;
   $("pairStart").hidden = !paired;
+  $("pairExactLabel").hidden = $("pairExact").disabled = !!plain || paired;
   $("pairFit").hidden = !!plain;
   $("pairLimit").hidden = $("pairLimit").querySelector("input").disabled =
     !!plain || paired;

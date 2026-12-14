@@ -109,7 +109,12 @@ def main():
     p.add_argument(
         "--switch-seconds", type=float, default=0, help="Charge per started clip, rounded up to 0.1 s"
     )
-    p.add_argument("--max-cells", type=int, default=8000000, help="Maximum exact table cells")
+    p.add_argument(
+        "--max-cells",
+        type=int,
+        default=8000000,
+        help="Exact table limit (default 8,000,000). Allow one traceback byte per cell plus working memory.",
+    )
     p.add_argument("--audio", type=Path, help="Optional PCM16 WAV evidence")
     p.add_argument("--alternative", type=Path, help="A second timed transcript")
     p.add_argument("--glossary", type=Path, help="One canonical name | alias per line")
@@ -117,7 +122,12 @@ def main():
     p.add_argument("--context", type=float, default=0.4)
     p.add_argument("--importance", type=float, default=0.0)
     p.add_argument("--disagreement-bonus", type=float, default=0.0)
-    p.add_argument("--method", choices=["auto", "exact", "greedy"], default="auto")
+    p.add_argument(
+        "--method",
+        choices=["auto", "exact", "greedy"],
+        default="auto",
+        help="Auto falls back to greedy above the cell limit. Exact maximizes estimated coverage and stops above the limit.",
+    )
     p.add_argument("--unfitted", action="store_true", help="Disable English risk estimates")
     p.add_argument("--limit", type=int, default=100, help="Maximum untimed prompts")
     mode = p.add_mutually_exclusive_group()

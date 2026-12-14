@@ -20,6 +20,8 @@ from fastapi.staticfiles import StaticFiles
 from filelock import FileLock, Timeout
 from pydantic import ValidationError
 
+from syllabraid_proof.intervals import ExactLimitError
+
 from . import jobs, models, proof
 from .config import Settings
 from .engine import read, save
@@ -211,6 +213,16 @@ def demo():
     return {"id": proof.completed("Art criticism · LibriSpeech demo")}
 
 
+@app.exception_handler(ExactLimitError)
+async def exact_limit(request, exc):
+    return JSONResponse(
+        {
+            "detail": "Exact scheduling exceeds the 64 million cell limit. Choose Auto or reduce the budget. Your saved progress is unchanged."
+        },
+        422,
+    )
+
+
 @app.post("/api/import")
 def imported(
     transcript: Annotated[UploadFile, File()],
@@ -218,6 +230,7 @@ def imported(
     glossary: Annotated[str, Form(max_length=90500)] = "",
     seconds: Annotated[float, Form(ge=0, le=86400)] = 60,
     estimate: Annotated[bool, Form()] = True,
+    method: Annotated[proof.Method, Form()] = "auto",
 ):
     data = transcript.file.read(16 * 1024 * 1024 + 1)
     if len(data) > 16 * 1024 * 1024:
@@ -229,7 +242,7 @@ def imported(
         suffix = Path(transcript.filename or "").suffix.lower()
         fmt = suffix[1:] if suffix in {".txt", ".jsonl"} else "auto"
         if file is None:
-            return proof.checklist(data, fmt, entries, seconds, estimate)
+            return proof.checklist(data, fmt, entries, seconds, estimate, method)
         if fmt == "txt":
             raise HTTPException(
                 422, "Remove the recording for untimed text, or choose a timed transcript."
@@ -244,6 +257,8 @@ def imported(
                 estimate=estimate,
             )
         }
+    except ExactLimitError:
+        raise
     except (OSError, ValueError, RecursionError, OverflowError):
         raise HTTPException(
             422,
@@ -255,6 +270,8 @@ def imported(
 def review_session(uid: str, op: proof.Operation):
     try:
         return proof.session(uid, op)
+    except ExactLimitError:
+        raise
     except ValueError:
         raise HTTPException(422, "Cannot plan these timestamps. Check the transcript and audio.")
 

@@ -169,11 +169,13 @@
 }
 #pOptions {
   padding: 12px 26px;
-  gap: 15px;
+  gap: 12px;
   border-block: 1px solid var(--border);
   flex-wrap: wrap;
 }
 #pOptions label {
+  font-size: 13px;
+  gap: 6px;
   flex-direction: row;
   align-items: center;
 }
@@ -186,7 +188,7 @@
 }
 #pOptions #pSwitch,
 #pOptions #pBudget {
-  width: 87px;
+  width: 70px;
   height: 33px;
   color: var(--ink);
   padding: 0 8px;
@@ -561,5 +563,39 @@ kbd {
   #proofDemo {
     border: 0;
     padding: 0;
+  }
+}
+
+.betaLabel {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-radius: 5px;
+  background: var(--tint);
+  padding: 3px 6px;
+  color: var(--accent);
+}
+#pMethod {
+  height: 33px;
+  width: 137px;
+  padding-left: 8px;
+  color: var(--ink);
+}
+#pMethodInfo {
+  background: var(--soft);
+  padding: 9px 24px;
+  line-height: 1.45;
+}
+#pApply[aria-busy="true"] {
+  cursor: progress;
+  opacity: 0.6;
+}
+@media (max-width: 810px) {
+  #pOptions {
+    gap: 10px 15px;
+  }
+  #pMethodInfo {
+    padding: 8px 15px;
+    font-size: 12px;
   }
 }

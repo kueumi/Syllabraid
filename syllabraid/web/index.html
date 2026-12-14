@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Syllabraid · Offline transcript review</title>
+    <title>Syllabraid · Public beta · Offline transcript review</title>
     <link rel="icon" href="logo.svg" />
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="proof.css" />
@@ -14,10 +14,9 @@
     <div id="shade"></div>
     <aside>
       <div class="brand">
-        <img src="logo.svg" alt="" />Syllabraid<button
-          id="closeNav"
-          aria-label="Close sidebar"
-        >
+        <img src="logo.svg" alt="" />Syllabraid<span class="betaLabel"
+          >Beta</span
+        ><button id="closeNav" aria-label="Close sidebar">
           <i data-icon="x"></i>
         </button>
       </div>
@@ -337,6 +336,14 @@
             placeholder="One term per line, e.g. eigenvalue | eye gen value"
           ></textarea>
         </label>
+        <label id="pairExactLabel" class="check"
+          ><input
+            id="pairExact"
+            type="checkbox"
+            name="method"
+            value="exact"
+          />Exact scheduling · higher memory and planning time</label
+        >
         <label id="pairFit" class="check"
           ><input type="checkbox" checked id="pairEnglish" />Use English word
           risk estimates where available</label
@@ -408,6 +415,14 @@
           ></label
         >
         <label
+          title="Auto uses the exact optimizer for small queues. Exact prioritizes estimated coverage and may take several seconds."
+          >Schedule
+          <select id="pMethod" aria-describedby="pMethodInfo">
+            <option value="auto">Auto</option>
+            <option value="exact">Exact · quality</option>
+          </select></label
+        >
+        <label
           class="check"
           title="Give glossary, numbers and priority words twice the weight"
           ><input type="checkbox" id="pImportant" />Prioritize key terms</label
@@ -419,6 +434,11 @@
           ><input id="pAuto" type="checkbox" checked />Autoplay</label
         >
       </form>
+      <p id="pMethodInfo" hidden>
+        Exact maximizes the estimated value of the queue. Large transcripts can
+        take seconds per update and use more memory. No guarantee of catching
+        every error.
+      </p>
       <div id="pWarn" role="alert" hidden></div>
       <div class="pGrid">
         <div class="pList">

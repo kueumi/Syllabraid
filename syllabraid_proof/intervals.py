@@ -9,6 +9,10 @@ from collections.abc import Sequence
 Span = tuple[int, int]
 
 
+class ExactLimitError(ValueError):
+    """The caller requested exact scheduling over its configured memory limit."""
+
+
 def grid(words: Sequence[dict], duration: float, context: float = 0.4) -> list[Span]:
     """Round padded word intervals outwards to 100 ms, bounded by whole ticks in the file."""
     if not math.isfinite(context) or not 0 <= context <= 30:
@@ -127,7 +131,10 @@ def optimize(
         return all_blocks, "all"
     if method == "greedy" or (cap + 1) * len(active) > max_cells:
         if method == "exact":
-            raise ValueError("Exact table exceeds max_cells. Use auto or raise max_cells.")
+            raise ExactLimitError(
+                f"Exact needs {len(active) * (cap + 1):,} cells, above the {max_cells:,} limit. "
+                "Reduce the budget, use auto or raise max_cells if memory allows."
+            )
         order = sorted(active, key=lambda i: -values[i] / (spans[i][1] - spans[i][0]))
         return fill(spans, order, cap), "greedy"
     return _dp([spans[i] for i in active], [values[i] for i in active], cap), "exact"

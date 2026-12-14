@@ -19,6 +19,14 @@ from . import audio, engine, jobs
 from .config import Settings, home
 from .engine import read, save
 
+Method = Literal["auto", "exact"]
+# Roughly 61 MiB for the byte traceback, plus Python data and rolling score rows.
+EXACT_CELLS = 64_000_000
+
+
+def _options(method: Method) -> dict:
+    return {"method": "exact", "max_cells": EXACT_CELLS} if method == "exact" else {}
+
 
 class Edit(BaseModel):
     index: int = Field(ge=0)
@@ -31,13 +39,16 @@ class Operation(BaseModel):
     revision: int | None = Field(None, ge=0)
     seconds: float | None = Field(None, ge=0, le=86400)
     importance: bool = False
+    method: Method = "auto"
     switch_seconds: float = Field(0, ge=0, le=30)
     position: int = Field(0, ge=0)
     changes: list[Edit] = Field(default_factory=list, max_length=5000)
     corrected: bool = False
 
 
-def checklist(data: bytes, fmt: str, glossary: list[str], seconds: float, estimate: bool) -> dict:
+def checklist(
+    data: bytes, fmt: str, glossary: list[str], seconds: float, estimate: bool, method: Method = "auto"
+) -> dict:
     """One-shot review without a recording. Keep no result or job on disk."""
     if fmt == "txt":
         return inspect_text(data.decode("utf-8-sig"), glossary=glossary)
@@ -45,7 +56,7 @@ def checklist(data: bytes, fmt: str, glossary: list[str], seconds: float, estima
     if not words:
         raise ValueError("Empty transcript")
     doc = analyze(words, glossary=glossary, estimate=estimate)
-    selected = plan(doc, seconds, importance=float(bool(glossary)))
+    selected = plan(doc, seconds, importance=float(bool(glossary)), **_options(method))
     return {"mode": "timed", "plan": selected, "quality": doc["quality"]}
 
 
@@ -178,6 +189,7 @@ def _queue(report, state, segments):
         importance=float(state["importance"]),
         disagreement_bonus=0.5,
         switch_seconds=state.get("switch_seconds", 0),
+        **_options(state.get("method", "auto")),
     )
     ends = [s["last"] for s in segments]
     words = report["words"]
@@ -232,12 +244,18 @@ def session(uid: str, op: Operation) -> dict:
         if op.action == "configure":
             if op.seconds is None:
                 raise HTTPException(422, "Choose a listening budget")
-            state.update(seconds=op.seconds, importance=op.importance, switch_seconds=op.switch_seconds)
+            state.update(
+                seconds=op.seconds,
+                importance=op.importance,
+                switch_seconds=op.switch_seconds,
+                method=op.method,
+            )
         elif op.action == "reset":
             state = {
                 "seconds": state["seconds"],
                 "importance": state["importance"],
                 "switch_seconds": state.get("switch_seconds", 0),
+                "method": state.get("method", "auto"),
             }
         elif op.action in ("save", "skip"):
             items = current()["queue"]
@@ -275,6 +293,7 @@ def session(uid: str, op: Operation) -> dict:
                 pass
         return {
             "plan": result,
+            "method": state.get("method", "auto"),
             "revision": rev,
             "quality": report["quality"],
             "progress": {

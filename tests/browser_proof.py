@@ -38,6 +38,7 @@ def main():
                 "buffer": b"WEBVTT\n\n00:00.100 --> 00:02.000\nSample text",
             },
         )
+        page.check("#pairExact")
         page.click("#pair button[type=submit]")
         page.wait_for_selector("#listItems:has-text('Sample text')")
         page.click("#listClose")
@@ -50,6 +51,12 @@ def main():
         if os.getenv("SYLLABRAID_SHOTS"):
             page.screenshot(path="docs/proof.png")
         page.uncheck("#pAuto")
+        page.select_option("#pMethod", "exact")
+        page.wait_for_selector("#pMethodInfo")
+        page.click("#pApply")
+        page.wait_for_selector("#proof:not([aria-busy]) #pEdit")
+        assert page.input_value("#pMethod") == "exact"
+        assert "Exact schedule" in page.inner_text("#pCaveat")
         page.fill("#pBudget", "15")
         page.fill("#pSwitch", "1")
         page.click("#pApply")
@@ -77,6 +84,7 @@ def main():
         page.click("#theme")
         page.click("#proofStart")
         page.wait_for_selector("text=1 skipped")
+        assert page.input_value("#pMethod") == "exact"
         page.set_viewport_size({"width": 390, "height": 844})
         assert page.locator("#proof").evaluate("(el)=>el.scrollWidth<=el.clientWidth+1")
         if os.getenv("SYLLABRAID_SHOTS"):
