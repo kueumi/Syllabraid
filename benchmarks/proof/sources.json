@@ -1,0 +1,146 @@
+{
+  "tedlium-long-form-test-00000-of-00001-7a1bb92f62e929b8.parquet": {
+    "url": "https://huggingface.co/datasets/distil-whisper/tedlium-long-form/resolve/ea3a78479fb5337761f359abcd4e883d2d6e3c5b/data/test-00000-of-00001-7a1bb92f62e929b8.parquet",
+    "sha256": "d194d5017b6073a11d3a0f519afbc65893136609c019892fa6bac72f01a7232b"
+  },
+  "tedlium-long-form-validation-00000-of-00001-9ed099229d0cbe10.parquet": {
+    "url": "https://huggingface.co/datasets/distil-whisper/tedlium-long-form/resolve/ea3a78479fb5337761f359abcd4e883d2d6e3c5b/data/validation-00000-of-00001-9ed099229d0cbe10.parquet",
+    "sha256": "239c4a2874de535f3be7d498bf98abbe7db74512d00a92dda8e14e05c86ade40"
+  },
+  "rev16-test-00000-of-00002-77b6e6ac7d73240e.parquet": {
+    "url": "https://huggingface.co/datasets/distil-whisper/rev16/resolve/3ebfc17809744754150a9ddda8f97044b133afd4/whisper_subset/test-00000-of-00002-77b6e6ac7d73240e.parquet",
+    "sha256": "78c29bb18ce38b6293fa1ff38e8219b886edc49d16be7a23fe23c54ed8769843"
+  },
+  "rev16-test-00001-of-00002-5ce85b4c0fa20d47.parquet": {
+    "url": "https://huggingface.co/datasets/distil-whisper/rev16/resolve/3ebfc17809744754150a9ddda8f97044b133afd4/whisper_subset/test-00001-of-00002-5ce85b4c0fa20d47.parquet",
+    "sha256": "e61813107d5e2a6bde58b105eeaa18cf36d3690caa2a7d1508cc576815c8b2eb"
+  },
+  "cal1.mp4": {
+    "url": "https://archive.org/download/MIT18.02F07/ocw-18_02-f07-lec01_300k.mp4",
+    "sha256": "bfdcd45df714492ca8f8a7abdde4977c43a975754ba0fae476b9785805df191e"
+  },
+  "cal1.vtt": {
+    "url": "https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/2f9ef0629b7454e091bcdb9f8c1eaa9a_PxCxlsl_YwY.vtt",
+    "sha256": "0d97c43f08e675f6ecaf4d8b81dc1d8a4e43d7d58ab8b9f74f3b1cc5bd3431dd"
+  },
+  "cal2.mp4": {
+    "url": "https://archive.org/download/MIT18.02F07/ocw-18_02-f07-lec02_300k.mp4",
+    "sha256": "29afcb20f628308b13fb31656d9270448713be0ff8e3404dbb35fbb62749aa58"
+  },
+  "cal2.vtt": {
+    "url": "https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/fa2538d1d073562e990e95156a63fb46_9FLItlbBUPY.vtt",
+    "sha256": "50081f0c47d8a96bdc6cdac94bc4e34c656490f10a7e2195599a15695c7804f3"
+  },
+  "cal3.mp4": {
+    "url": "https://archive.org/download/MIT18.02F07/ocw-18_02-f07-lec03_300k.mp4",
+    "sha256": "84dc6b8882afb04256c4c7cf847337b934efc5e92d1bed30e85cf8ef3ad47849"
+  },
+  "cal3.vtt": {
+    "url": "https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/f4316cf7e2da5a49bbb4fee95d4989d3_bHdzkFrgRcA.vtt",
+    "sha256": "d9889ef72d083c6edd9190bf01eae735e235a9a7a129c7d65c92fc97651353fa"
+  },
+  "cal4.mp4": {
+    "url": "https://archive.org/download/MIT18.02F07/ocw-18_02-f07-lec04_300k.mp4",
+    "sha256": "d1d1660467bc84a0e1ae2c853e7e97634d0de166e7cb366aeb4ba52ea8f014c5"
+  },
+  "cal4.vtt": {
+    "url": "https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/63b7c98842a5598e92dcf607c26eff81_YBajUR3EFSM.vtt",
+    "sha256": "3b46b742017590ed5fd432d276e2a37026d1e854022168aac6bea4df739e7843"
+  },
+  "mit2.mp4": {
+    "url": "https://archive.org/download/MIT6.042JF10/MIT6_042JF10_lec01_300k.mp4",
+    "sha256": "c1f3471ab1bbf10f21f778b70b67dfb917f795d5cf0c84cd6b16cec89db78989"
+  },
+  "mit2.vtt": {
+    "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/85c8033144aa50c8ae567f744dc1356b_L3LMbpZIKhQ.vtt",
+    "sha256": "50c6167d5a9834750e76ed1618fd1f1fc7236211967da7a89ed9b3634710ce67"
+  },
+  "mit3.mp4": {
+    "url": "https://archive.org/download/MIT6.042JF10/MIT6_042JF10_lec02_300k.mp4",
+    "sha256": "426510e16bbd5a33b086ca911778f2b131a3401fde884bf1fa77685766f30250"
+  },
+  "mit3.vtt": {
+    "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/bf62753df9ea5b6cbdf73887ca43ffd1_z8HKWUWS-lA.vtt",
+    "sha256": "dca209177669b085894b10433c19f086daeb8db3c654d4a104b20b71629222c0"
+  },
+  "mit4.mp4": {
+    "url": "https://archive.org/download/MIT6.042JF10/MIT6_042JF10_lec03_300k.mp4",
+    "sha256": "1bca17d195f4c4c8e181b36fa9f7741dde27ec9319db777ce7757673af5db8dc"
+  },
+  "mit4.vtt": {
+    "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/9e1fdc4fadf45c179910013b3448249e_NuGDkmwEObM.vtt",
+    "sha256": "f303385924b35c12381f455ab37e33a48e2fe061c1af59c9b5d8f099594da0bf"
+  },
+  "mit5.mp4": {
+    "url": "https://archive.org/download/MIT6.042JF10/MIT6_042JF10_lec04_300k.mp4",
+    "sha256": "1182476428d3c0f442fb67b533b5e92e28000f716fc00ad89c2faad0d3ded31c"
+  },
+  "mit5.vtt": {
+    "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/20c5d8395f425cb8910e3f678419be40_NuY7szYSXSw.vtt",
+    "sha256": "df094df72e794153c919f84680bfe68478ba895f4b258fcfb08356d43a057193"
+  },
+  "ocw1.mp4": {
+    "url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec01_300k.mp4",
+    "sha256": "513cff6f27675e2ea5726a5cca98aeaff6f2e78fd7eca5c194d4d3834ac5f8c3"
+  },
+  "ocw1.vtt": {
+    "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/f219ea40335d59aca990a5e0d99cdc6d_HtSuA80QTyo.vtt",
+    "sha256": "212567739ef0eddfc7bb04c5fa5e7dca027ede4edd57828d701e8deb5a76551f"
+  },
+  "ocw2.mp4": {
+    "url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec02_300k.mp4",
+    "sha256": "38f6204e84e6d6a3043df004fd4d067ce8db5a4196e3bfe122083061f8a77e1e"
+  },
+  "ocw2.vtt": {
+    "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/8c0381777059554e9a9d2ff3f7aa7708_Zc54gFhdpLA.vtt",
+    "sha256": "2ed236663c847d39ebcfc3ec52c08fb256fb2549e583ab2ad2ff1305553e5656"
+  },
+  "ocw3.mp4": {
+    "url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec03_300k.mp4",
+    "sha256": "3f01c1206fbfb35c923f30695c85de8234fa63b68e778fbecc7d5c81f538f91f"
+  },
+  "ocw3.vtt": {
+    "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/2c7458c5a44a5b7a90d54bf3143c0630_Kg4bqzAqRBM.vtt",
+    "sha256": "b505616e1648c7cb9f3a5338a33d00cb7cd3dfa192bf6180d1bd89f84f1c627c"
+  },
+  "ocw4.mp4": {
+    "url": "https://archive.org/download/MIT6.006F11/MIT6_006F11_lec04_300k.mp4",
+    "sha256": "84eef37e553f8c6ffa1d8019416e29d9b9a1f948f6d16f7f808193db0c45d1d7"
+  },
+  "ocw4.vtt": {
+    "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/4f81dd26f998521081cc5276aeddfc4d_B7hVxCmfPtM.vtt",
+    "sha256": "56d6e0ef2c1de230261b85fb29acc59da88d1421a749b0a8023f554824705944"
+  },
+  "4329526.wav": {
+    "url": "https://huggingface.co/datasets/argmaxinc/earnings22/resolve/a569ca7da92a943d4390e2ac242b111d358d91c2/4329526.wav",
+    "sha256": "9370e6d1901e1353d99c1915d6a7d0ba58e11e12eae93643f73fdfbec47ca0f7"
+  },
+  "4329526.nlp": {
+    "url": "https://raw.githubusercontent.com/revdotcom/speech-datasets/c05ab6fd8b4b627d123c922a22a39e993dd37635/earnings22/transcripts/force_aligned_nlp_references/4329526.aligned.nlp",
+    "sha256": "38fd3d97020e499b79ac98ad93f0ac4db7b580d0929732d0ba11b865cee14c25"
+  },
+  "4351517.wav": {
+    "url": "https://huggingface.co/datasets/argmaxinc/earnings22/resolve/a569ca7da92a943d4390e2ac242b111d358d91c2/4351517.wav",
+    "sha256": "8974b8fee58c14af78f3f588f4a003125782b726c5b778b730deb7c4b9c657f9"
+  },
+  "4351517.nlp": {
+    "url": "https://raw.githubusercontent.com/revdotcom/speech-datasets/c05ab6fd8b4b627d123c922a22a39e993dd37635/earnings22/transcripts/force_aligned_nlp_references/4351517.aligned.nlp",
+    "sha256": "4839c09465f4ef57a5ab55f8f197d156da00719c98c711fc86fb3c66f94aefa0"
+  },
+  "4372696.wav": {
+    "url": "https://huggingface.co/datasets/argmaxinc/earnings22/resolve/a569ca7da92a943d4390e2ac242b111d358d91c2/4372696.wav",
+    "sha256": "b20da7cf69e84e795fba64a0da9d6438b2475ebd7e20fc472372053ba8ab4059"
+  },
+  "4372696.nlp": {
+    "url": "https://raw.githubusercontent.com/revdotcom/speech-datasets/c05ab6fd8b4b627d123c922a22a39e993dd37635/earnings22/transcripts/force_aligned_nlp_references/4372696.aligned.nlp",
+    "sha256": "1cb3de81b8e4749283abe161fc055918f43cd4d1d8f507e3fcad425b99c1aabb"
+  },
+  "4420696.wav": {
+    "url": "https://huggingface.co/datasets/argmaxinc/earnings22/resolve/a569ca7da92a943d4390e2ac242b111d358d91c2/4420696.wav",
+    "sha256": "7b50a7b1556c272d7d6e4f232a1d101d454adc579cf909f249573d516c78cf39"
+  },
+  "4420696.nlp": {
+    "url": "https://raw.githubusercontent.com/revdotcom/speech-datasets/c05ab6fd8b4b627d123c922a22a39e993dd37635/earnings22/transcripts/force_aligned_nlp_references/4420696.aligned.nlp",
+    "sha256": "e329f6447bf808f9bf22f89689285b161160d5234168362582e8f37e7a25d4a9"
+  }
+}

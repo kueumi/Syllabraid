@@ -78,3 +78,7 @@ From the repository root use uv sync --locked --all-extras, activate .venv, and 
 ## 0.3 · proofreading study
 
 Continuing 2ee71d5. Aim to optimize limited human review time over model-agnostic intervals with shared context. Use 0.2 data for fitting and development only. The original MIT lecture influenced 0.2 and cannot be a fresh evaluation. See docs/PROTOCOL-03.md for a prospective freeze on 50 long-form sources. Plan to keep raw evidence private, train on old fixtures, freeze before scoring, compare exact and greedy methods, build an independent library plus a dedicated review UI, test and package. No publication, paid use or participant recruitment.
+
+### 0.3 capture
+
+Protocol freeze 0ff9cff. Selected 50 independent source IDs, 37 series/course/talk/call groups, 14,763.1835 seconds across TED-LIUM 18, Rev16 16, MIT OCW 12 and Earnings-22 4. Forty-seven excerpts run 300 seconds and three sources end earlier. All 50 waveforms have different hashes. Ten receive deterministic 10 dB white noise. Use only the whisper_subset podcast configuration. The remaining 14 Rev episodes have documented audio/label mismatches. Private paired Tiny / Parakeet CPU int8 inference began after that commit, with four workers using one thread each. Do not read test outputs during development. benchmarks/proof/prepare.py verifies the pinned source digests. Only numeric evidence may ship. Calibration and optimization prototyping use 0.2 material.
