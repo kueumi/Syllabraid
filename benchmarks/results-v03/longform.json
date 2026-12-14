@@ -1,0 +1,20 @@
+{
+  "duration": 2361.099,
+  "words": 5074,
+  "emitted_errors": 465,
+  "features_cpu": 0.44304071,
+  "greedy": {
+    "playback": 120.0,
+    "reviewed_words": 135,
+    "reviewed_errors": 87,
+    "clips": 77,
+    "cpu": 0.011607292999999963
+  },
+  "exact": {
+    "playback": 120.0,
+    "reviewed_words": 200,
+    "reviewed_errors": 100,
+    "clips": 58,
+    "cpu": 0.6813982530000002
+  }
+}

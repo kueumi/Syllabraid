@@ -16,7 +16,9 @@ jobs:
         run: |
           OPENBLAS_NUM_THREADS=1 uv run --no-sync python -m benchmarks.study
           OPENBLAS_NUM_THREADS=1 uv run --no-sync python -m benchmarks.proof.report
-          git diff --exit-code -- docs/TABLES.md docs/cost.svg docs/confidence.svg docs/PROOF-TABLES.md docs/review.svg
+          OPENBLAS_NUM_THREADS=1 uv run --no-sync python -m benchmarks.proof.repair
+          OPENBLAS_NUM_THREADS=1 uv run --no-sync python -m benchmarks.proof.effort
+          git diff --exit-code -- docs/PROOF-REPAIRED.md docs/PROOF-EFFORT.md docs/TABLES.md docs/cost.svg docs/confidence.svg docs/PROOF-TABLES.md docs/review.svg
       - name: Build source and wheel
         run: |
           VERSION=$(uv version --short)

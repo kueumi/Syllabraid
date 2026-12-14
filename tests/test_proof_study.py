@@ -3,6 +3,7 @@ from __future__ import annotations
 import random
 import wave
 
+import pytest
 from rapidfuzz.distance import Levenshtein
 
 from benchmarks.proof.labels import labels
@@ -67,3 +68,34 @@ def test_pilot_score_and_guard(tmp_path):
     assert guarded(draft, rival, q) == (1, 2, [rival[1]])
     assert guarded(draft, [], q) is None
     assert guarded(draft, rival[:2], q) is None
+
+
+def test_contiguous_reference_restores_missing_times(tmp_path):
+    from benchmarks.proof.repair import contiguous
+
+    p = tmp_path / "call.nlp"
+    p.write_text("token|ts\nfirst|\nsecond|100\nthird|\nfourth|300\nfifth|\n")
+    assert contiguous(p) == ("first second third", 2)
+
+
+def test_trial_integrity_and_report():
+    from benchmarks.proof.repair import records
+    from benchmarks.proof.report import BUDGETS, DEFAULT, summarize
+
+    original, revised = records(DEFAULT)
+    assert len(original) == len(revised) == 100
+    assert len({r["cluster"] for r in original}) == 37
+    assert len({r["audio_sha256"] for r in original}) == 50
+    assert sum(r.get("restored", 0) for r in revised) == 1308
+    for rows in (original, revised):
+        for r in rows:
+            for pct in BUDGETS:
+                metrics = r["budgets"][pct]
+                for name, m in metrics.items():
+                    assert m["ticks"] <= int(pct) * r["seconds"] / 10 + 1e-4
+                    if name != "original":
+                        assert m["found"] <= metrics["oracle"]["found"]
+                    assert m["found"] == pytest.approx(m["ins"] + m["sub"] + m["delete"])
+    m = summarize(original, "5")
+    assert round(m["v02"]["delta"], 2) == 4.71
+    assert m["original"]["delta_ci"][0] < 0 < m["original"]["delta_ci"][1]
