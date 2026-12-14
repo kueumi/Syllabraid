@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import logging
-import os
 import re
 import shutil
 import time
@@ -13,7 +12,7 @@ from typing import BinaryIO
 
 from filelock import FileLock, Timeout
 
-from . import audio, engine, models
+from . import audio, cloud, engine, models
 from .config import Settings, home
 from .engine import read, save
 
@@ -31,16 +30,22 @@ def path(uid: str) -> Path:
     if not re.fullmatch("[a-f0-9]{32}", uid):
         raise ValueError("Invalid job ID")
     p = home() / "jobs" / uid
-    if not (p / "state.json").is_file():
+    if p.is_symlink() or not (p / "state.json").is_file():
         raise FileNotFoundError("Job not found")
     return p
 
 
+def display_name(name: str) -> str:
+    """Display a leaf name only, including when the client uses a different OS."""
+    leaf = name.replace("\\", "/").rsplit("/", 1)[-1]
+    return "".join(c for c in leaf if c.isprintable())[:240] or "Recording"
+
+
 def create(name: str, source: BinaryIO, s: Settings) -> str:
+    if s.mode == "hybrid":
+        cloud.require_enabled()
     models.check(s)
     home().mkdir(parents=True, mode=0o700, exist_ok=True)
-    if s.mode == "hybrid" and not os.environ.get("OPENAI_API_KEY"):
-        raise ValueError("Set OPENAI_API_KEY before starting Hybrid")
     uid = uuid.uuid4().hex
     p = home() / "jobs" / uid
     p.mkdir(parents=True, mode=0o700)
@@ -51,7 +56,7 @@ def create(name: str, source: BinaryIO, s: Settings) -> str:
             p / "state.json",
             {
                 "id": uid,
-                "name": Path(name).name[:240],
+                "name": display_name(name),
                 "created": time.time(),
                 "status": "queued",
                 "progress": 0,
@@ -69,6 +74,8 @@ def create(name: str, source: BinaryIO, s: Settings) -> str:
 def all_jobs() -> list[dict]:
     states = []
     for state in (home() / "jobs").glob("*/state.json"):
+        if state.parent.is_symlink() or state.is_symlink():
+            continue
         try:
             item = read(state)
             if item["status"] == "running":
@@ -92,6 +99,8 @@ def run(uid: str, notify=lambda state: None) -> dict:
         if state["status"] == "done":
             return read(p / "result.json")
         s = Settings(**state["settings"])
+        if s.mode == "hybrid":
+            cloud.require_enabled()
         start = time.monotonic()
 
         def check():
@@ -144,12 +153,16 @@ def run(uid: str, notify=lambda state: None) -> dict:
             raise
 
 
-def resume(uid: str) -> None:
+def resume(uid: str, *, consent: bool = False) -> None:
     p = path(uid)
     with job_lock(p):
         state = read(p / "state.json")
         if state["status"] == "done":
             raise ValueError("Already completed")
+        if state["settings"]["mode"] == "hybrid":
+            cloud.require_enabled()
+            if not consent:
+                raise ValueError("Confirm upload consent again to resume a Hybrid job")
         (p / "cancel").unlink(missing_ok=True)
         state.update(stage="Queued", status="queued")
         save(p / "state.json", state)

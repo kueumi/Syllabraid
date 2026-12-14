@@ -13,6 +13,8 @@ RATE = 16000
 
 
 def convert(source: Path, target: Path, cancel: Callable[[], None] = lambda: None) -> None:
+    if not source.is_file():
+        raise ValueError("Choose a local media file")
     resampler = av.AudioResampler(format="s16", layout="mono", rate=RATE)
     temp = target.with_suffix(".partial")
     with (

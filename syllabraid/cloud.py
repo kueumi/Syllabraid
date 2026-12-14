@@ -24,6 +24,16 @@ For each id select A or B only if audible, else abstain. Empty means no spoken w
 Confidence is 0 to 1. Preserve repetitions, mistakes, and original language. Do not rewrite."""
 
 
+def enabled() -> bool:
+    """Never activate a billing path merely because the host already has a key."""
+    return os.getenv("SYLLABRAID_ENABLE_CLOUD") == "1" and bool(os.getenv("OPENAI_API_KEY", "").strip())
+
+
+def require_enabled() -> None:
+    if not enabled():
+        raise ValueError("Hybrid requires SYLLABRAID_ENABLE_CLOUD=1 and your own OPENAI_API_KEY")
+
+
 class Choice(BaseModel):
     model_config = ConfigDict(extra="forbid")
     id: int
@@ -64,9 +74,9 @@ class Astra:
         terms: str,
         reserve: Callable[[int], bool],
     ) -> tuple[dict[int, dict], dict]:
-        key = os.environ.get("OPENAI_API_KEY")
-        if not key:
-            return {}, {"status": "missing key"}
+        if not enabled():
+            return {}, {"status": "cloud disabled"}
+        key = os.environ["OPENAI_API_KEY"]
         subset = decisions[:10]
         if not subset:
             return {}, {"status": "no disputes"}
@@ -136,6 +146,7 @@ class Astra:
                 headers={"Authorization": "Bearer " + key},
                 timeout=60,
                 follow_redirects=False,
+                trust_env=False,
             )
             response.raise_for_status()
             body = response.json()

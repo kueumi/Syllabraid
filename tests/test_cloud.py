@@ -9,6 +9,7 @@ from syllabraid.config import Hypothesis, Settings, Word
 
 def run(monkeypatch, tmp_path, budget=0.5, mode="hybrid", bad=False):
     monkeypatch.setenv("OPENAI_API_KEY", "mock-only")
+    monkeypatch.setenv("SYLLABRAID_ENABLE_CLOUD", "1")
     monkeypatch.setattr(audio, "windows", lambda x, c: [(0, len(x))])
     monkeypatch.setattr(
         models,

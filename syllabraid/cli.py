@@ -68,6 +68,9 @@ def main() -> None:
         work.add_argument("--" + flag, action="store_true", default=None)
     resume = subs.add_parser("resume")
     resume.add_argument("id")
+    resume.add_argument(
+        "--consent", action="store_true", help="Reconfirm paid uploads for a Hybrid job"
+    )
     for cmd in [work, resume]:
         cmd.add_argument("--out", type=Path, default=Path("."))
         cmd.add_argument("--format", nargs="+", choices=FORMATS, default=["txt", "json"])
@@ -124,7 +127,7 @@ def main() -> None:
                     stem = file.stem
                 else:
                     uid = a.id
-                    jobs.resume(uid)
+                    jobs.resume(uid, consent=a.consent)
                     stem = uid
                 print(f"Job {uid}", file=sys.stderr, flush=True)
                 doc = jobs.run(
