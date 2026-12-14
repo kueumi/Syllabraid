@@ -21,7 +21,18 @@ class Word:
 
 
 def _seconds(value: object) -> float:
+    try:
+        return _time_value(value)
+    except (TypeError, ValueError, OverflowError):
+        raise ValueError(
+            "Invalid or missing time. For untimed text use inspect_text or --format txt."
+        ) from None
+
+
+def _time_value(value: object) -> float:
     if isinstance(value, dict):
+        if not {"seconds", "nanos"}.intersection(value):
+            raise ValueError
         return float(value.get("seconds", 0)) + 1e-9 * int(value.get("nanos", 0))
     if isinstance(value, str):
         parts = value.strip().removesuffix("s").replace(",", ".").split(":")
@@ -31,6 +42,8 @@ def _seconds(value: object) -> float:
         for part in parts:
             total = total * 60 + float(part)
         return total
+    if isinstance(value, bool):
+        raise TypeError
     return float(value)
 
 
@@ -51,7 +64,15 @@ def _subtitles(text: str):
 def _extract(item: object) -> tuple[list, bool]:
     if isinstance(item, list):
         if any(isinstance(x, dict) and x.get("words") for x in item):
-            return [w for seg in item for w in (seg.get("words") or [seg])], False
+            return [
+                w
+                for seg in item
+                for w in (
+                    (seg.get("words") or [dict(seg, approximate=True)])
+                    if isinstance(seg, dict)
+                    else [seg]
+                )
+            ], False
         return item, False
     if not isinstance(item, dict):
         raise TypeError("Supply a list of words or a transcript object")
@@ -67,17 +88,29 @@ def _extract(item: object) -> tuple[list, bool]:
         if any(s.get("words") for s in segments):
             return _extract(segments)
         return segments, True
+    if "transcription" in item:
+        # whisper.cpp offsets are milliseconds. Its tokens can be partial words.
+        return [
+            {
+                "text": cue["text"],
+                "start": _seconds(cue["offsets"]["from"]) / 1000,
+                "end": _seconds(cue["offsets"]["to"]) / 1000,
+            }
+            for cue in item["transcription"]
+        ], True
     if "chunks" in item:
         return item["chunks"], False
     if "words" in item or "segments" in item:
         return [], False
+    if "text" in item or "word" in item:
+        return [item], "word" not in item
     raise ValueError("Expected words, segments, chunks, or recognition results")
 
 
 def parse(data: object, fmt: str = "auto") -> list[dict]:
     """Accept Word objects, JSON-compatible data, or UTF-8 JSON, CSV, SRT and WebVTT text."""
     fmt = fmt.lower().lstrip(".")
-    if fmt not in {"auto", "json", "csv", "srt", "vtt"}:
+    if fmt not in {"auto", "json", "jsonl", "csv", "srt", "vtt"}:
         raise ValueError("Unsupported transcript format")
     if isinstance(data, bytes):
         data = data.decode("utf-8-sig")
@@ -92,6 +125,9 @@ def parse(data: object, fmt: str = "auto") -> list[dict]:
                 coarse = True
                 if not rows:
                     raise ValueError("No timed subtitle cues")
+            elif fmt == "jsonl":
+                records = [json.loads(line) for line in data.splitlines() if line.strip()]
+                rows, coarse = _extract({"segments": records})
             elif fmt == "csv":
                 rows = list(csv.DictReader(io.StringIO(data)))
                 if not rows:
@@ -111,9 +147,9 @@ def parse(data: object, fmt: str = "auto") -> list[dict]:
             if "timestamp" in obj:
                 a, b = map(_seconds, obj["timestamp"])
             else:
-                a = _seconds(obj.get("start", obj.get("startTime")))
-                b = _seconds(obj.get("end", obj.get("endTime")))
-            if not math.isfinite(a + b) or a < 0 or b < a:
+                a = _seconds(obj.get("start", obj.get("startTime", obj.get("start_time"))))
+                b = _seconds(obj.get("end", obj.get("endTime", obj.get("end_time"))))
+            if not math.isfinite(a + b) or a < 0 or b < a or b > 1e9:
                 raise ValueError(f"Invalid times at row {index}")
             if result and a + 1e-7 < result[-1]["start"]:
                 raise ValueError(
@@ -128,7 +164,12 @@ def parse(data: object, fmt: str = "auto") -> list[dict]:
                 None,
             )
             if value is not None:
-                value = float(value)
+                try:
+                    if isinstance(value, bool):
+                        raise TypeError
+                    value = float(value)
+                except (TypeError, ValueError, OverflowError):
+                    raise ValueError(f"Invalid confidence at row {index}") from None
                 if not 0 <= value <= 1:
                     raise ValueError(f"Confidence outside [0, 1] at row {index}")
             parts = text.split()
@@ -157,4 +198,7 @@ def parse(data: object, fmt: str = "auto") -> list[dict]:
 
 def load(path: str | Path, fmt: str = "auto") -> list[dict]:
     """Only this explicit path function reads transcript files. parse treats strings as text."""
-    return parse(Path(path).read_bytes(), fmt)
+    path = Path(path)
+    if fmt == "auto" and path.suffix.lower() == ".jsonl":
+        fmt = "jsonl"
+    return parse(path.read_bytes(), fmt)
