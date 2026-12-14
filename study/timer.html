@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'"
+  />
+  <title>Syllabraid · Observer timer</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      font: 16px/1.5 system-ui;
+    }
+    body {
+      max-width: 43rem;
+      margin: 4vh auto;
+      padding: 0 1rem;
+    }
+    h1 {
+      font-size: 1.45rem;
+      margin-bottom: 0.2rem;
+    }
+    p {
+      margin: 0 0 1rem;
+    }
+    output {
+      display: block;
+      font: 600 3rem monospace;
+      margin: 1rem 0;
+    }
+    button {
+      color: inherit;
+      background: none;
+      border: 1px solid;
+      border-radius: 8px;
+      font: inherit;
+      padding: 0.6rem;
+      cursor: pointer;
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    button:focus-visible {
+      outline: 3px solid #ce8c28;
+      outline-offset: 2px;
+    }
+    #start,
+    button[aria-pressed="true"] {
+      background: #533bc5;
+      color: white;
+    }
+    section {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+      gap: 0.6rem;
+      margin: 1rem 0;
+    }
+    fieldset {
+      border: 1px solid #888;
+      border-radius: 12px;
+      margin: 1rem 0;
+    }
+    textarea {
+      width: 100%;
+      min-height: 8rem;
+      font: 14px/1.6 monospace;
+    }
+  </style>
+  <h1>Observer timer · one period</h1>
+  <p>
+    Use on a separate device. Confirm consent and a practice run before reveal.
+    This page stores nothing. Reload to discard. Stop if the volunteer asks.
+  </p>
+  <label
+    ><input type="checkbox" id="consent" /> Consent confirmed or coordinator dry
+    run</label
+  >
+  <output id="clock" aria-live="off">0.0 / 360 s</output>
+  <div role="status" id="status">Ready. Start at reveal.</div>
+  <section>
+    <button id="start" disabled>Start</button>
+    <button id="pause" disabled>Pause</button>
+    <button id="finish" disabled>Finished</button>
+  </section>
+  <fieldset disabled id="actions">
+    <legend>Primary observed activity</legend>
+    <p>
+      Choose the dominant activity. Record playback over simultaneous reading.
+      Count jumps and replays below, including automatic ones.
+    </p>
+    <section id="activities"></section>
+    <section>
+      <button id="jump">Clip starts · 0</button>
+      <button id="replay">Replays · 0</button>
+    </section>
+  </fieldset>
+  <label
+    >Copy these fields into the private observation sheet after the period.
+    <textarea readonly id="results" spellcheck="false"></textarea>
+  </label>
+  <p>
+    Use pause only for approved external interruptions. Ordinary delays,
+    thinking and software waits stay on the clock. A timeout closes at 360
+    active seconds. No automatic export, names, transcripts or recording.
+  </p>
+  <script>
+    "use strict";
+    const $ = (id) => document.getElementById(id);
+    const categories = {
+      listening_seconds: "Listening",
+      transition_seconds: "Changing clip",
+      reading_seconds: "Reading",
+      typing_seconds: "Typing",
+      navigation_seconds: "Navigating",
+      other_seconds: "Other / waiting",
+    };
+    const times = Object.fromEntries(
+      Object.keys(categories).map((k) => [k, 0]),
+    );
+    let active = "other_seconds",
+      last = 0,
+      paused = 0,
+      phase = "ready",
+      starts = 0,
+      replays = 0,
+      timer;
+    const elapsed = () => Object.values(times).reduce((a, b) => a + b, 0);
+    function draw() {
+      $("clock").textContent = (elapsed() / 1000).toFixed(1) + " / 360 s";
+      for (const button of $("activities").children) {
+        button.setAttribute(
+          "aria-pressed",
+          String(phase === "running" && active === button.id),
+        );
+        button.textContent =
+          categories[button.id] + " · " + (times[button.id] / 1000).toFixed(1);
+      }
+    }
+    function stop(timeout) {
+      phase = "done";
+      clearInterval(timer);
+      $("pause").disabled = $("finish").disabled = $("actions").disabled = true;
+      $("status").textContent = timeout
+        ? "Time limit reached. Stop now."
+        : "Finished.";
+      const seconds = (ms) => (ms / 1000).toFixed(3);
+      const fields = {
+        elapsed_seconds: seconds(elapsed()),
+        pause_seconds: seconds(paused),
+        finished: +!timeout,
+        timeout: +timeout,
+      };
+      for (const [name, ms] of Object.entries(times))
+        fields[name] = seconds(ms);
+      fields.clip_starts = starts;
+      fields.replays = replays;
+      $("results").value = Object.entries(fields)
+        .map(([name, value]) => name + "=" + value)
+        .join("\n");
+      draw();
+    }
+    function tick() {
+      const now = performance.now(),
+        dt = now - last;
+      last = now;
+      if (phase === "paused") {
+        paused += dt;
+        return false;
+      }
+      if (phase !== "running") return false;
+      const left = 360000 - elapsed();
+      times[active] += Math.min(dt, left);
+      if (dt >= left) {
+        stop(true);
+        return false;
+      }
+      draw();
+      return true;
+    }
+    for (const name of Object.keys(categories)) {
+      const button = document.createElement("button");
+      button.id = name;
+      button.onclick = () => {
+        if (tick()) {
+          active = name;
+          draw();
+        }
+      };
+      $("activities").append(button);
+    }
+    $("consent").onchange = () => {
+      $("start").disabled = !$("consent").checked;
+    };
+    $("start").onclick = () => {
+      if (!$("consent").checked || phase !== "ready") return;
+      $("consent").disabled = $("start").disabled = true;
+      $("pause").disabled =
+        $("finish").disabled =
+        $("actions").disabled =
+          false;
+      phase = "running";
+      last = performance.now();
+      $("status").textContent = "Running";
+      timer = setInterval(tick, 100);
+      draw();
+    };
+    $("jump").onclick = () => {
+      if (tick()) $("jump").textContent = "Clip starts · " + ++starts;
+    };
+    $("replay").onclick = () => {
+      if (tick()) $("replay").textContent = "Replays · " + ++replays;
+    };
+    $("pause").onclick = () => {
+      tick();
+      if (phase === "done") return;
+      const pausing = phase === "running";
+      phase = pausing ? "paused" : "running";
+      $("pause").textContent = pausing ? "Resume" : "Pause";
+      $("actions").disabled = $("finish").disabled = pausing;
+      $("status").textContent = pausing ? "Paused for interruption" : "Running";
+      draw();
+    };
+    $("finish").onclick = () => {
+      if (tick()) stop(false);
+    };
+    draw();
+  </script>
+</html>
