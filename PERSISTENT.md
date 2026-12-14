@@ -74,3 +74,7 @@ Extended fitted review to Fast, English, CPU int8, Tiny or Parakeet, no denoisin
 3. Test the real Windows launcher on the target RTX 5070 Ti and verify macOS. Review licenses and private job storage before any future publication. No public launch or external outreach has been authorized.
 
 From the repository root use uv sync --locked --all-extras, activate .venv, and follow docs/STUDY.md. Rebuild charts with OPENBLAS_NUM_THREADS=1 python -m benchmarks.study. For local tests, install tiny base.en parakeet speakers then run SYLLABRAID_REAL=1 pytest -q. The source in Git is sufficient for rebuilding the release using .github/workflows/package.yml. Detailed constraints and future community work are in ROADMAP.md.
+
+## 0.3 · proofreading study
+
+Continuing 2ee71d5. Aim to optimize limited human review time over model-agnostic intervals with shared context. Use 0.2 data for fitting and development only. The original MIT lecture influenced 0.2 and cannot be a fresh evaluation. See docs/PROTOCOL-03.md for a prospective freeze on 50 long-form sources. Plan to keep raw evidence private, train on old fixtures, freeze before scoring, compare exact and greedy methods, build an independent library plus a dedicated review UI, test and package. No publication, paid use or participant recruitment.
