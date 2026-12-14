@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0rc1 · 2026-12-14 UTC · public beta candidate
+
+- Leads with the standalone offline planner. The editor uses the transcript-only scoring profile by default. Audio playback remains available. WAV feature scoring is opt-in through the library and CLI.
+- Adds a fictional zero-download demo, whisper.cpp offsets, Whisper JSONL, plain-text prompts and temporary checklists without audio. Import with a recording for saved editing and glossary support.
+- Supports an optional per-start charge and gap playback within the same budget. Added charged seconds to clip and plan outputs, cached queue validation by revision and independent exhaustive playback tests. Existing callers retain zero switch cost.
+- Ships pinned full-recording measurement scripts and numeric data. Auto scheduling lost on one lecture. Exact scheduling of raw confidence was competitive with the fitted variant. No volunteer results.
+- Separates the wheels. Install Proof alone or both together in a new environment. The app depends on the matching Proof release. Older corrected cues and evidence remain separate. Finish interrupted work in its originating version.
+- Adds double builds, install and uninstall checks, a facilitator timer and paired analysis, Windows test instructions and launch materials. No public release has been made from this workspace.
+
 ## 0.3.0 · 2026-12-13
 
 * Added an independent offline Python package and CLI for time-budgeted proofreading. It imports timed JSON, CSV, SRT or VTT, optionally reads WAV, and returns structured probabilities, selection reasons and review state.
