@@ -1,0 +1,50 @@
+{
+  "4470010": {
+    "audio": {
+      "file": "4470010.wav",
+      "url": "https://huggingface.co/datasets/argmaxinc/earnings22/resolve/a569ca7da92a943d4390e2ac242b111d358d91c2/4470010.wav",
+      "sha256": "e4d46d7204cd4e23d0a93b5958d3d21153f5c0d31b374b7310511d104a0c1da9"
+    },
+    "reference": {
+      "file": "4470010.nlp",
+      "url": "https://raw.githubusercontent.com/revdotcom/speech-datasets/c05ab6fd8b4b627d123c922a22a39e993dd37635/earnings22/transcripts/force_aligned_nlp_references/4470010.aligned.nlp",
+      "sha256": "50d38880be76763c2d9fc35050a2f7b94622f5827812226d562a68302b44de0f"
+    }
+  },
+  "4469669": {
+    "audio": {
+      "file": "4469669.wav",
+      "url": "https://huggingface.co/datasets/argmaxinc/earnings22/resolve/a569ca7da92a943d4390e2ac242b111d358d91c2/4469669.wav",
+      "sha256": "2b9faf2b3a48aab543830fabf73f7607e2679ec596a3870a7b1fb124eaf7654a"
+    },
+    "reference": {
+      "file": "4469669.nlp",
+      "url": "https://raw.githubusercontent.com/revdotcom/speech-datasets/c05ab6fd8b4b627d123c922a22a39e993dd37635/earnings22/transcripts/force_aligned_nlp_references/4469669.aligned.nlp",
+      "sha256": "9d946c4ce92d067246e72f7a4a901da857b37f59326d7fe33bb34478d41aae26"
+    }
+  },
+  "cal5": {
+    "audio": {
+      "file": "cal5.mp4",
+      "url": "https://archive.org/download/MIT18.02F07/ocw-18_02-f07-lec05_300k.mp4",
+      "sha256": "b6f8f8fbf8a1cdccc95f95f11c79ee23039713c0b5a30e59832868fd5fb3a43b"
+    },
+    "reference": {
+      "file": "cal5.vtt",
+      "url": "https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/958e3aa47a335813aa36dd22c738c296_57jzPlxf4fk.vtt",
+      "sha256": "b8814fa16a99f375dcf8cff7b0c21891451ebd06a97155c8853535af92f49ff7"
+    }
+  },
+  "mit6": {
+    "audio": {
+      "file": "mit6.mp4",
+      "url": "https://archive.org/download/MIT6.042JF10/MIT6_042JF10_lec05_300k.mp4",
+      "sha256": "d4c7ad10c0af963f70945770962a20b848ba5a8ac1b510474917855c550b642d"
+    },
+    "reference": {
+      "file": "mit6.vtt",
+      "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/d6e814a190ae55b18b806c920060ae77_XX7ePR21Ook.vtt",
+      "sha256": "dc361d8dc1168bc1f3ed10df385d7da7dc4899562d8881b550eac9026fa837a3"
+    }
+  }
+}
