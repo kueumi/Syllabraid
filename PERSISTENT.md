@@ -134,3 +134,7 @@ Started from verified clean 7f83388. Public beta preparation, standalone-first. 
 ### 0.4 scheduler audit
 
 Design frozen at 0212f64. Four independent source IDs prepared. Decode without reading reference strings or results. Rechecked the recurrence for ordered intervals and nonnegative values. New independent oracle enumerates arbitrary unit masks (including gap playback), checking 9,450 small cases and 200 larger seeded cases. Opt-in switch_seconds uses a fixed charge per merged clip including the first. Extend right endpoints by this cost during optimization then strip each merged block's tail. The hard cap applies to playback plus these charges. Overhead zero preserves existing semantics. No measured human benefit implied.
+
+### Scoring freeze
+
+Synthetic 120 s replay passed independent label, budget, reference completeness and pairing checks. Freeze full-recording scoring and technical lexicon in this commit, before looking at measured outputs. Capture still running. Separate reference-free scheduling from evaluation. Report only source-level numerical measurements.
