@@ -5,4 +5,4 @@ Parakeet decodes of LibriSpeech, with added noise on a subset. LibriSpeech ASR
 corpus, © 2014 Vassil Panayotov. Vassil Panayotov, Guoguo Chen, Daniel Povey
 and Sanjeev Khudanpur. https://www.openslr.org/12
 Creative Commons Attribution 4.0 https://creativecommons.org/licenses/by/4.0/
-No audio, text, ASR weights or third-party runtime code in this standalone wheel.
+No recordings, corpus transcripts, ASR weights or third-party runtime code in this standalone wheel.

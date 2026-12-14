@@ -1,11 +1,17 @@
 # Information and voluntary consent
 
 Coordinator and contact _____________________
+
 Independent concerns contact _____________________
+
 Review approval or exemption and location _____________________
+
 Compensation, including if you stop early _____________________
+
 Withdrawal contact, participant code and deletion deadline _____________________
+
 Who can see study records, storage location and retention date _____________________
+
 
 **The coordinator must complete all fields and provide a copy before participation.**
 

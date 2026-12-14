@@ -1,6 +1,6 @@
 # Voluntary proofreading pilot
 
-**Status: preparation only.** No volunteers have been recruited or tested. This kit is a feasibility study, with two short English audiobook stimuli. It cannot establish a population effect for students, lecturers or accessibility users. Run a subsequent preregistered trial across long-form domains if feasible.
+**Prepared for a voluntary pilot.** No volunteers have been recruited or tested. This kit is a feasibility study, with two short English audiobook stimuli. It cannot establish a population effect for students, lecturers or accessibility users. Run a subsequent preregistered trial across long-form domains if feasible.
 
 ## Before recruiting
 
