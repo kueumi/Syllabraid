@@ -2,6 +2,9 @@
 
 ## 0.4.0rc1 · 2026-12-14 UTC · public beta candidate
 
+- The unpublished public-beta rebuild retains the original RC1 history. Use the new matching wheels together. Earlier private files with the same version have different hashes.
+- Adds the Exact quality selector with a bounded table and explicit failure above the requested limit. Adds a model language matrix, CJK caption units and direction-aware editing. Unlabelled or non-English imports use heuristic scores without the English profile.
+- Disables runtime telemetry before imports, adds an operator opt-in for paid verification, reconfirms paid resumes and hardens local request and upload handling. Includes a privacy notice, legal inventory, dependency ledger and security audit.
 - Leads with the standalone offline planner. The editor uses the transcript-only scoring profile by default. Audio playback remains available. WAV feature scoring is opt-in through the library and CLI.
 - Adds a fictional zero-download demo, whisper.cpp offsets, Whisper JSONL, plain-text prompts and temporary checklists without audio. Import with a recording for saved editing and glossary support.
 - Supports an optional per-start charge and gap playback within the same budget. Added charged seconds to clip and plan outputs, cached queue validation by revision and independent exhaustive playback tests. Existing callers retain zero switch cost.

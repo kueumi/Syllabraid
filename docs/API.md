@@ -8,6 +8,8 @@ Imported UI jobs may have null confidence, interpolated timings and `imported=tr
 
 ## Transcription
 
+Use [language declarations](LANGUAGES.md) to restrict recognition or mark known English material for scoring. The JSON audit includes language_source (declared, detected, fixed or unknown). English cleanup is applied only for English windows throughout a recording. Check cleanup_requested and settings.clean for the requested and effective values.
+
 Install the Python package from a checkout with `python -m pip install ./syllabraid_proof ".[parakeet,speakers]"`. Use Python 3.11–3.13. The package imports as `syllabraid`. No server is required.
 
 ## Offline Python interface
@@ -88,6 +90,6 @@ syllabraid resume JOB_ID --out notes --format json srt
 syllabraid transcribe --help
 ```
 
-Use `--config settings.json` for a JSON object of Settings fields. CLI flags override matching keys. Upload consent is never read from config. The default output is TXT plus JSON. Existing files get a job-ID suffix. Logs and progress go to stderr, output paths to stdout. An interrupted CLI job retains checkpoints. Resume with the same model revisions and settings. Keep credentials out of shell arguments and configuration files.
+Use `--config settings.json` for a JSON object of Settings fields. CLI flags override matching keys. Upload consent is never read from config. The default output is TXT plus JSON. Existing files get a job-ID suffix. Logs and progress go to stderr, output paths to stdout. An interrupted CLI job retains checkpoints. Resume with the same model revisions and settings. Paid jobs also need the operator enable flag, a private API key and renewed `--consent` as described in [Privacy](../PRIVACY.md). Keep credentials out of shell arguments and configuration files.
 
 `--terms` supplies a short Whisper hotword prompt and matching preference in local pair reconciliation. It can influence the emitted transcript and is included in Hybrid context. Parakeet ignores that prompt. `--glossary` loads a UTF-8 review index of up to 500 lines, 180 characters per line, with aliases separated by `|`. It leaves the transcript untouched. Matching is case-insensitive on normalized emitted words. Mathematical notation often needs spoken aliases. Test ambiguous forms before relying on them. Glossary lines are not included as a separate cloud prompt.

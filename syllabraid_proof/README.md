@@ -6,6 +6,8 @@ Turn a timed transcript into a listening queue. The library runs on Python 3.11+
 
 Install the standalone wheel in a virtual environment, or use `python -m pip install ./syllabraid_proof` from the repository root. The main Syllabraid app now depends on this distribution. Use a fresh environment when upgrading from 0.3 to avoid stale overlapping files. The pre-release wheel installs with `python -m pip install syllabraid_proof-0.4.0rc1-py3-none-any.whl`.
 
+**Quality option** · `syllabraid-proof talk.json --seconds 90 --method exact --max-cells 64000000 --summary` or `plan(report, 90, method="exact", max_cells=64_000_000)`. The default Auto switches to greedy above eight million active cells. Exact refuses over-limit work. Raising the limit permits more planning CPU and memory, about one byte per cell for traceback alone. Optimality applies to the estimated values on the grid.
+
 ## First queue
 
 ```python
@@ -17,7 +19,7 @@ words = [
     Word("gradiant", 0.9, 1.6, 0.35),
     Word("uphill", 5.5, 6.2, 0.68),
 ]
-report = analyze(words, duration=7, glossary=["gradient | gradiant"])
+report = analyze(words, language="en", duration=7, glossary=["gradient | gradiant"])
 result = plan(report, seconds=2, importance=1)
 clip = result["queue"][0]
 print(clip["start"], clip["end"], clip["text"])
@@ -41,13 +43,13 @@ The output contains `report` and `plan`. Passing an existing output filename fai
 * `parse(data, fmt="auto")` accepts a list of `Word(text, start, end, confidence=None)`, mapping rows, a JSON-compatible transcript object, or UTF-8 text or bytes. Strings are content. `load(path)` explicitly reads a file. `analyze` takes the same input as `parse`. Pass `fmt="json"`, `"csv"`, `"srt"` or `"vtt"` to override auto detection.
 * The portable row shape is `{"word":"hello","start":0.2,"end":0.6,"confidence":0.8}`. Seconds are absolute. Confidence must be a finite probability-like value in [0, 1]. Omit unknown scores. Do not pass logits or sentence-level confidence as word probabilities.
 * Supported shapes include Whisper or OpenAI-style `words`, nested `segments[].words`, WhisperX `word_segments`, Vosk `result`, Hugging Face `chunks[].timestamp`, first-alternative Google word times and first-channel Deepgram words. SDK response objects should first be converted to plain dictionaries. These are format adapters, without vendor network calls. Convert untimed rows or supply reliable timestamps first.
-* CSV uses headers `start,end,word,confidence` with `text` also accepted. Subtitle cues and multiple words in a single row get evenly spaced **approximate** times. Use one chronological track at a time. Starts and ends must each be nondecreasing. Reject nested spans, missing times and invalid scores. English and whitespace-separated scripts work best. A character-based alignment for unsegmented scripts is outside this version.
+* CSV uses headers `start,end,word,confidence` with `text` also accepted. Subtitle cues and multiple words in a single row get evenly spaced **approximate** times. Use one chronological track at a time. Starts and ends must each be nondecreasing. Reject nested spans, missing times and invalid scores. Chinese and Japanese caption imports use approximate Han and kana character units with attached punctuation. Real timed words are kept. This fallback has no language-specific effectiveness evidence.
 * `audio` optionally names a PCM16 WAV, mono or stereo, 4–192 kHz divisible by 50. The first channel supplies acoustic features. No audio is transmitted. Supply `duration` for trailing silence without WAV. Otherwise the duration defaults to the audio length or last word end.
 * `alternative` accepts a second timed transcript on the same clock. A different reading within a ±0.6 s neighborhood can supply an unverified suggestion. No matching nearby word can signal an omission. `glossary` accepts lines of canonical terms and optional pipe-separated aliases. Suggestions are evidence to check, never applied automatically.
 
 ## Returned evidence
 
-`report["quality"]` includes estimate coverage, total expected errors where available, profile name, scope and disagreement counts. Each word has its index, input row index, text, times, raw confidence, reasons, priority flag, suggestions and estimated probabilities for `emitted`, `substitution`, `insertion` and `deletion`. A deletion means one or more omitted reference words anchored here, usually before this word. It has no guaranteed acoustic location. Estimates are fitted on English audiobooks with Whisper Tiny and Parakeet. **Calibration may transfer poorly**, especially on other recognizers, languages or domains. Disable estimates with `estimate=False` or `--unfitted`. Missing confidence or approximate times yield null probabilities and a heuristic queue. Even without audio the text profile uses confidence and timestamps. These numbers cannot certify accuracy.
+`report["quality"]` includes estimate coverage, total expected errors where available, profile name, scope and disagreement counts. Each word has its index, input row index, text, times, raw confidence, reasons, priority flag, suggestions and estimated probabilities for `emitted`, `substitution`, `insertion` and `deletion`. A deletion means one or more omitted reference words anchored here, usually before this word. It has no guaranteed acoustic location. Estimates are fitted on English audiobooks with Whisper Tiny and Parakeet. **Calibration may transfer poorly**, especially on other recognizers, languages or domains. Set `language="en"` or `--language en` for known English. An English language declaration in JSON is also accepted. Unlabelled, mixed or non-English drafts use heuristic ranking only. Inspect `quality.scoring`. Disable estimates with `estimate=False` or `--unfitted`. Missing confidence or approximate times yield null probabilities and a heuristic queue. Even without audio the text profile uses confidence and timestamps. These numbers cannot certify accuracy.
 
 ## Scheduling and state
 

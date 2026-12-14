@@ -5,6 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "syllabraid-proof"
 version = "0.4.0rc1"
+maintainers = [{name = "@kueumi"}]
 description = "Prioritize transcript proofreading within a listening budget, offline and dependency-free"
 keywords = ["proofreading", "transcription", "whisper", "subtitles", "accessibility"]
 classifiers = [
@@ -20,6 +21,11 @@ license = "Apache-2.0"
 license-files = ["LICENSE","NOTICE"]
 requires-python = ">=3.11"
 dependencies = []
+
+[project.urls]
+Source = "https://github.com/kueumi/Syllabraid"
+Issues = "https://github.com/kueumi/Syllabraid/issues"
+Security = "https://github.com/kueumi/Syllabraid/security/policy"
 
 [project.scripts]
 syllabraid-proof = "syllabraid_proof.__main__:main"

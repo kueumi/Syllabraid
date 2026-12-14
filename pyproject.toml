@@ -5,6 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "syllabraid"
 version = "0.4.0rc1"
+maintainers = [{name = "@kueumi"}]
 description = "Offline transcript proofreading, playback and optional local speech recognition"
 keywords = ["transcription", "speech-recognition", "whisper", "parakeet", "captions"]
 classifiers = [
@@ -34,6 +35,11 @@ parakeet = ["onnx-asr==0.13.0"]
 speakers = ["sherpa-onnx==2.0.4", "scipy>=1.14,<2"]
 research = ["pyarrow>=19,<27"]
 dev = ["pytest>=8", "ruff>=0.11", "scipy>=1.14,<2"]
+
+[project.urls]
+Source = "https://github.com/kueumi/Syllabraid"
+Issues = "https://github.com/kueumi/Syllabraid/issues"
+Security = "https://github.com/kueumi/Syllabraid/security/policy"
 
 [project.scripts]
 syllabraid = "syllabraid.cli:main"

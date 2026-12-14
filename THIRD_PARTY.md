@@ -1,12 +1,14 @@
 # Licensing and attribution
 
+See the [distribution inventory](LEGAL-INVENTORY.md) for every locked dependency, research restrictions and launch media. The 42-second screen walkthrough uses an adapted excerpt of LibriSpeech dev-clean 1272-128104-0004, © 2014 Vassil Panayotov, CC BY 4.0, with trimming, fades, resampling and transcription. Syllabraid is independent of OpenAI, NVIDIA, MIT and the other projects or institutions named here. No endorsement is implied.
+
 Syllabraid's original code and documentation use Apache-2.0. Both MIT and Apache-2.0 permit modification, redistribution, and commercial use subject to their terms. Apache-2.0 adds explicit contributor patent terms, attribution provisions, and change notices. Those are useful for a project inviting new ASR adapters. It does not relicense any dependencies, weights, recordings, or datasets.
 
 ## Assets shipped in the package
 
 * [Inter](https://rsms.me/inter/) Latin variable font, © The Inter Project Authors, via Fontsource. SIL Open Font License 1.1 in [Inter-LICENSE.txt](syllabraid/web/Inter-LICENSE.txt).
 * Selected SVG paths from [Lucide](https://lucide.dev/) packaged into a sprite, including derivatives of Feather. ISC and MIT notices in [Lucide-LICENSE.txt](syllabraid/web/Lucide-LICENSE.txt).
-* [LibriSpeech ASR corpus](https://www.openslr.org/12), © 2014 Vassil Panayotov. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The unmodified demo FLAC is dev-clean 1272-128104-0000. Screenshots include its derived transcription. The calibration lookup is derived from development-set decoder statistics. No other dataset audio or model weights are bundled.
+* [LibriSpeech ASR corpus](https://www.openslr.org/12), © 2014 Vassil Panayotov. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The unmodified demo FLAC is dev-clean 1272-128104-0000. Screenshots include its derived transcription. The calibration lookup is derived from development-set decoder statistics. The longer review demo and separate pilot are credited below. No ASR or speaker weights are bundled.
 
 ## Downloads initiated by the user
 
