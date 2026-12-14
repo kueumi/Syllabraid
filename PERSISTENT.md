@@ -98,3 +98,7 @@ Frozen scoring commit 00f84d2. Added a model-free 88.345 s demo built from Libri
 ### Delivery split
 
 The main package now embeds the portable library and CLI. A separate 24 KiB Python wheel built from syllabraid_proof/ has no runtime dependencies. Verified the standalone wheel outside the checkout, including scoring all 198 demo words and returning four clips in a ten-second queue without NumPy, the app or any ASR package. Install these overlapping distributions in separate environments. See syllabraid_proof/README.md for supported import shapes, feedback, scheduling semantics and failure behavior.
+
+### Negative development pilot
+
+On the 200-word demo reference, Tiny made 22 aligned edits, a full 88.345 s Parakeet decode made 7, and blindly splicing midpoint-aligned Parakeet predictions from four short review clips plus 1 s each side (18 s of ASR input) made 27. The initial selective run used 4.96 warm decoder CPU seconds vs 30.99 for full decoding, with 21.04 seconds load and warm-up. No automatic word replacement will ship. Inspect bounded-context splicing as an explicitly post hoc development diagnostic. The pilot is unrelated to the locked panel.
