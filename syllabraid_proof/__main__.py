@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import wave
 from pathlib import Path
 
 from . import analyze, plan
@@ -45,7 +46,7 @@ def main():
                 f.write(data + "\n")
         else:
             print(data)
-    except (ValueError, OSError) as e:
+    except (ValueError, OSError, wave.Error, EOFError, RecursionError) as e:
         p.error(str(e))
 
 

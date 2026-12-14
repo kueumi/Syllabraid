@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "syllabraid-proof"
+version = "0.3.0"
+description = "Offline, time-budgeted transcript review from timestamped words"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE","NOTICE"]
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+syllabraid-proof = "syllabraid_proof.__main__:main"
+
+[tool.setuptools]
+packages = ["syllabraid_proof"]
+package-dir = {syllabraid_proof = "."}
+
+[tool.setuptools.package-data]
+syllabraid_proof = ["profile.json"]

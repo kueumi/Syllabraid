@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "syllabraid"
-version = "0.2.0"
+version = "0.3.0"
 description = "Offline transcription with budgeted CPU inference and timestamped human review"
 keywords = ["transcription", "speech-recognition", "whisper", "parakeet", "captions"]
 classifiers = [
@@ -36,11 +36,13 @@ dev = ["pytest>=8", "ruff>=0.11", "scipy>=1.14,<2"]
 
 [project.scripts]
 syllabraid = "syllabraid.cli:main"
+syllabraid-proof = "syllabraid_proof.__main__:main"
 
 [tool.setuptools]
-packages = ["syllabraid"]
+packages = ["syllabraid","syllabraid_proof"]
 
 [tool.setuptools.package-data]
+syllabraid_proof = ["profile.json"]
 syllabraid = ["web/*", "*.json"]
 
 [tool.ruff]

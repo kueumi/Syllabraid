@@ -94,3 +94,7 @@ The scorer and bootstrap report are frozen before opening any independent hypoth
 ### Local editor and sample
 
 Frozen scoring commit 00f84d2. Added a model-free 88.345 s demo built from LibriSpeech dev-clean 1272-128104-0000 through 0007. The draft is actual English Tiny output. Four demo aliases are supplied explicitly and are excluded from the study. Import timed captions or JSON/CSV plus media as local jobs. The dedicated editor reads original evidence, persists progress with cue edits, charges skips, supports manual corrections and optional explicit term feedback. No cloud call. Browser checks exercised automatic playback, manual replay controls, keyboard input, edits, reload, TXT export and mobile import. Previous Fast, Adaptive and Maximum Offline flows passed. First complete Linux test run passed 105 tests. Re-run after final packaging. Added stale revision handling to both editors.
+
+### Delivery split
+
+The main package now embeds the portable library and CLI. A separate 24 KiB Python wheel built from syllabraid_proof/ has no runtime dependencies. Verified the standalone wheel outside the checkout, including scoring all 198 demo words and returning four clips in a ten-second queue without NumPy, the app or any ASR package. Install these overlapping distributions in separate environments. See syllabraid_proof/README.md for supported import shapes, feedback, scheduling semantics and failure behavior.
