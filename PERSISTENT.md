@@ -130,3 +130,7 @@ Use docs/PROOF-RESULTS.md for conclusions, docs/PROOF-STUDY.md for replication, 
 ## 0.4 release candidate
 
 Started from verified clean 7f83388. Public beta preparation, standalone-first. See docs/PROTOCOL-04.md for the prospective four-source replication. No decoding or outcome review before this commit. Transcript-only default selected now because the 0.3 ablation showed no reliable acoustic gain and cheaper text scoring. Use old coefficients, no parameter tuning. Keep automatic fallback, explicit exact and greedy. Retain every negative result. No publication, payment, application submission or contact with testers authorized.
+
+### 0.4 scheduler audit
+
+Design frozen at 0212f64. Four independent source IDs prepared. Decode without reading reference strings or results. Rechecked the recurrence for ordered intervals and nonnegative values. New independent oracle enumerates arbitrary unit masks (including gap playback), checking 9,450 small cases and 200 larger seeded cases. Opt-in switch_seconds uses a fixed charge per merged clip including the first. Extend right endpoints by this cost during optimization then strip each merged block's tail. The hard cap applies to playback plus these charges. Overhead zero preserves existing semantics. No measured human benefit implied.

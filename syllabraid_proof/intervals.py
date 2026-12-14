@@ -65,7 +65,7 @@ def fill(spans: Sequence[Span], order: Sequence[int], budget: int) -> list[Span]
 
 
 def _dp(spans: Sequence[Span], values: Sequence[float], cap: int) -> list[Span]:
-    # Bits 0 and 1 respectively indicate that a tied-or-better path ends here
+    # Bits 0 and 1 respectively indicate that a strictly better path ends here
     # and that the best path ending here was extended from the previous word.
     best = [0.0] * (cap + 1)
     ending = [-math.inf] * (cap + 1)
@@ -131,3 +131,30 @@ def optimize(
         order = sorted(active, key=lambda i: -values[i] / (spans[i][1] - spans[i][0]))
         return fill(spans, order, cap), "greedy"
     return _dp([spans[i] for i in active], [values[i] for i in active], cap), "exact"
+
+
+def schedule(
+    spans: Sequence[Span],
+    values: Sequence[float],
+    cap: int,
+    *,
+    switch: int = 0,
+    method: str = "auto",
+    max_cells: int = 8_000_000,
+) -> tuple[list[Span], str]:
+    """Charge switch ticks per block. Bridge gaps cheaper than a new start.
+
+    Extending the right edge of each job by switch ticks converts this cost to a
+    union length. The synthetic tail is never played, even at the end of a file.
+    """
+    if not isinstance(switch, int) or switch < 0:
+        raise ValueError("Expected a nonnegative whole number of switch ticks")
+    if not switch:
+        return optimize(spans, values, cap, method=method, max_cells=max_cells)
+    # Validate before extending. A short invalid span must never become playable.
+    if any(b <= a for a, b in spans):
+        raise ValueError("Expected positive intervals")
+    blocks, used = optimize(
+        [(a, b + switch) for a, b in spans], values, cap, method=method, max_cells=max_cells
+    )
+    return [(a, b - switch) for a, b in blocks], used

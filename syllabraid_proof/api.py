@@ -12,7 +12,7 @@ from importlib.resources import files
 from pathlib import Path
 
 from .formats import parse
-from .intervals import covered, grid, optimize
+from .intervals import covered, grid, schedule
 from .risk import features, important, probability, token, waveform
 
 
@@ -206,11 +206,23 @@ def plan(
     reviewed: Iterable[int] = (),
     correction_seconds: float = 4.0,
     setup_seconds: float = 1.0,
+    switch_seconds: float = 0.0,
 ) -> dict:
-    """Hard cap on unique playback in this plan. Optional effort estimates are illustrative only."""
+    """Cap playback plus optional per-clip switch cost in this plan.
+
+    switch_seconds is rounded up to whole 100 ms ticks. If positive, it replaces
+    setup_seconds in the separate illustrative workload estimate.
+    """
     if not all(
         math.isfinite(x) and 0 <= x <= 1e9
-        for x in [seconds, importance, disagreement_bonus, correction_seconds, setup_seconds]
+        for x in [
+            seconds,
+            importance,
+            disagreement_bonus,
+            correction_seconds,
+            setup_seconds,
+            switch_seconds,
+        ]
     ):
         raise ValueError("Expected finite nonnegative costs, weights and budget")
     words = report["words"]
@@ -222,8 +234,14 @@ def plan(
         reviewed=reviewed,
     )
     spans = grid(words, report["duration"], context)
-    blocks, used = optimize(
-        spans, values, math.floor(seconds * 10 + 1e-7), method=method, max_cells=max_cells
+    switch = math.ceil(switch_seconds * 10)
+    blocks, used = schedule(
+        spans,
+        values,
+        math.floor(seconds * 10 + 1e-7),
+        switch=switch,
+        method=method,
+        max_cells=max_cells,
     )
     selected = [i for i in covered(spans, blocks) if values[i] > 0]
     queue = []
@@ -252,6 +270,7 @@ def plan(
                 "start": a / 10,
                 "end": b / 10,
                 "seconds": (b - a) / 10,
+                "charged_seconds": (b - a + switch) / 10,
                 "indices": indices,
                 "focus": focus,
                 "reasons": reasons or ["Highest combined risk in this interval"],
@@ -266,10 +285,14 @@ def plan(
         "method": used,
         "budget_seconds": seconds,
         "listening_seconds": listening,
+        "switch_seconds": switch / 10,
+        "charged_seconds": round(listening + len(queue) * switch / 10, 1),
         "queue": queue,
         "expected_errors": total if has_estimates else None,
         "illustrative_work_seconds": (
-            listening + len(queue) * setup_seconds + total * correction_seconds
+            listening
+            + len(queue) * (switch / 10 if switch else setup_seconds)
+            + total * correction_seconds
         )
         if has_estimates
         else None,
@@ -290,7 +313,7 @@ def advance(
     return {
         "reviewed": sorted(set(state.get("reviewed", [])).union(clip["indices"])),
         "feedback": counts,
-        "spent": round(state.get("spent", 0) + clip["seconds"], 1),
+        "spent": round(state.get("spent", 0) + clip.get("charged_seconds", clip["seconds"]), 1),
         "completed": state.get("completed", 0) + int(not skip),
         "skipped": state.get("skipped", 0) + int(skip),
     }
